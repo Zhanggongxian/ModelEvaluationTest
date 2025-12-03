@@ -12,19 +12,25 @@
 using namespace std;
 using json = nlohmann::json;
 
+#include <ctime>
+
+struct BorrowRecord {
+    string bookName;
+    string borrowDate; // 借阅日期
+    string returnDate; // 归还日期
+    string status; // 状态：已借阅、已归还、逾期
+};
+
 struct Book {
     string name;
     string author;
     int stock;
-    string borrower; // 借阅人用户名
-    bool isBorrowed; // 是否已借阅
 };
 
 struct User {
     string username;
     string password;
-    string borrowedBook; // 已借阅的图书名称
-    bool hasBorrowed; // 是否有未归还的图书
+    vector<BorrowRecord> borrowRecords; // 借阅记录
 };
 
 // 输入验证函数
@@ -67,19 +73,6 @@ private:
                     book.author = item["author"];
                     book.stock = item["stock"];
                     
-                    // 检查是否存在借阅相关字段，如果没有则设置默认值
-                    if (item.contains("borrower")) {
-                        book.borrower = item["borrower"];
-                    } else {
-                        book.borrower = "";
-                    }
-                    
-                    if (item.contains("isBorrowed")) {
-                        book.isBorrowed = item["isBorrowed"];
-                    } else {
-                        book.isBorrowed = false;
-                    }
-                    
                     books.push_back(book);
                 }
             } catch (json::parse_error& e) {
@@ -102,8 +95,6 @@ private:
                 item["name"] = book.name;
                 item["author"] = book.author;
                 item["stock"] = book.stock;
-                item["borrower"] = book.borrower;
-                item["isBorrowed"] = book.isBorrowed;
                 j.push_back(item);
             }
             file << j.dump(4); // 格式化输出，缩进4个空格
@@ -113,15 +104,15 @@ private:
     
     void createDefaultBooks() {
         vector<Book> defaultBooks = {
-            {"红楼梦", "曹雪芹", 10, "", false},
-            {"三国演义", "罗贯中", 15, "", false},
-            {"水浒传", "施耐庵", 12, "", false},
-            {"西游记", "吴承恩", 8, "", false},
-            {"论语", "孔子弟子及再传弟子", 20, "", false},
-            {"The Great Gatsby", "F. Scott Fitzgerald", 5, "", false},
-            {"1984", "George Orwell", 8, "", false},
-            {"Pride and Prejudice", "Jane Austen", 6, "", false},
-            {"The Catcher in the Rye", "J.D. Salinger", 7, "", false}
+            {"红楼梦", "曹雪芹", 10},
+            {"三国演义", "罗贯中", 15},
+            {"水浒传", "施耐庵", 12},
+            {"西游记", "吴承恩", 8},
+            {"论语", "孔子弟子及再传弟子", 20},
+            {"The Great Gatsby", "F. Scott Fitzgerald", 5},
+            {"1984", "George Orwell", 8},
+            {"Pride and Prejudice", "Jane Austen", 6},
+            {"The Catcher in the Rye", "J.D. Salinger", 7}
         };
         books = defaultBooks;
         saveBooks();
@@ -140,17 +131,16 @@ private:
                     user.username = item["username"];
                     user.password = item["password"];
                     
-                    // 检查是否存在借阅相关字段，如果没有则设置默认值
-                    if (item.contains("borrowedBook")) {
-                        user.borrowedBook = item["borrowedBook"];
-                    } else {
-                        user.borrowedBook = "";
-                    }
-                    
-                    if (item.contains("hasBorrowed")) {
-                        user.hasBorrowed = item["hasBorrowed"];
-                    } else {
-                        user.hasBorrowed = false;
+                    // 加载借阅记录
+                    if (item.contains("borrowRecords")) {
+                        for (const auto& recordItem : item["borrowRecords"]) {
+                            BorrowRecord record;
+                            record.bookName = recordItem["bookName"];
+                            record.borrowDate = recordItem["borrowDate"];
+                            record.returnDate = recordItem.contains("returnDate") ? recordItem["returnDate"] : "";
+                            record.status = recordItem["status"];
+                            user.borrowRecords.push_back(record);
+                        }
                     }
                     
                     users.push_back(user);
@@ -174,8 +164,19 @@ private:
                 json item;
                 item["username"] = user.username;
                 item["password"] = user.password;
-                item["borrowedBook"] = user.borrowedBook;
-                item["hasBorrowed"] = user.hasBorrowed;
+                
+                // 保存借阅记录
+                json recordsJson;
+                for (const BorrowRecord& record : user.borrowRecords) {
+                    json recordJson;
+                    recordJson["bookName"] = record.bookName;
+                    recordJson["borrowDate"] = record.borrowDate;
+                    recordJson["returnDate"] = record.returnDate;
+                    recordJson["status"] = record.status;
+                    recordsJson.push_back(recordJson);
+                }
+                item["borrowRecords"] = recordsJson;
+                
                 j.push_back(item);
             }
             file << j.dump(4); // 格式化输出，缩进4个空格
@@ -185,7 +186,7 @@ private:
     
     void createDefaultUsers() {
         vector<User> defaultUsers = {
-            {"user", "user", "", false} // 默认用户
+            {"user", "user", {}} // 默认用户
         };
         users = defaultUsers;
         saveUsers();
@@ -207,7 +208,11 @@ public:
         }
         
         // 添加新用户
-        users.push_back({username, password, "", false});
+        User newUser;
+        newUser.username = username;
+        newUser.password = password;
+        // 借阅记录初始化为空
+        users.push_back(newUser);
         saveUsers();
         return true;
     }
@@ -269,16 +274,18 @@ public:
         cout << "错误：未找到图书\"" << name << "\"！" << endl;
     }
     
-    void searchBook(string name) {
+    void searchBook(string keyword) {
         vector<Book> results;
         for (const Book& book : books) {
-            if (book.name.find(name) != string::npos) {
+            // 支持书名或作者名模糊匹配
+            if (book.name.find(keyword) != string::npos || 
+                book.author.find(keyword) != string::npos) {
                 results.push_back(book);
             }
         }
         
         if (results.empty()) {
-            cout << "错误：未找到包含\"" << name << "\"的图书！" << endl;
+            cout << "错误：未找到包含\"" << keyword << "\"的图书！" << endl;
         } else {
             cout << "\n=== 搜索结果 (共" << results.size() << "本) ===" << endl;
             for (const Book& book : results) {
@@ -287,6 +294,87 @@ public:
                 cout << "库存：" << book.stock << endl;
                 cout << "---------------------" << endl;
             }
+        }
+    }
+    
+    // 获取当前日期字符串
+    string getCurrentDate() {
+        time_t now = time(0);
+        tm* ltm = localtime(&now);
+        char buffer[11];
+        sprintf(buffer, "%d-%02d-%02d", 
+                1900 + ltm->tm_year, 
+                1 + ltm->tm_mon, 
+                ltm->tm_mday);
+        return string(buffer);
+    }
+    
+    // 计算两个日期之间的天数差
+    int getDaysDiff(const string& date1, const string& date2) {
+        tm tm1 = {0}, tm2 = {0};
+        sscanf(date1.c_str(), "%d-%d-%d", &tm1.tm_year, &tm1.tm_mon, &tm1.tm_mday);
+        sscanf(date2.c_str(), "%d-%d-%d", &tm2.tm_year, &tm2.tm_mon, &tm2.tm_mday);
+        
+        tm1.tm_year -= 1900;
+        tm1.tm_mon -= 1;
+        tm2.tm_year -= 1900;
+        tm2.tm_mon -= 1;
+        
+        time_t t1 = mktime(&tm1);
+        time_t t2 = mktime(&tm2);
+        
+        return (t2 - t1) / (60 * 60 * 24);
+    }
+    
+    // 检查用户是否有逾期或即将到期的图书
+    void checkOverdueBooks(const string& username) {
+        User* user = findUser(username);
+        if (user == nullptr) return;
+        
+        string currentDate = getCurrentDate();
+        bool hasReminder = false;
+        
+        cout << "\n=== 借阅提醒 ===" << endl;
+        for (BorrowRecord& record : user->borrowRecords) {
+            if (record.status == "已借阅") {
+                int daysDiff = getDaysDiff(record.borrowDate, currentDate);
+                int daysLeft = 30 - daysDiff;
+                
+                if (daysLeft < 0) {
+                    cout << "提醒：图书\"" << record.bookName << "\"已逾期" << abs(daysLeft) << "天！请尽快归还。" << endl;
+                    hasReminder = true;
+                } else if (daysLeft <= 30) {
+                    cout << "提醒：图书\"" << record.bookName << "\"还有" << daysLeft << "天到期，请及时归还。" << endl;
+                    hasReminder = true;
+                }
+            }
+        }
+        
+        if (!hasReminder) {
+            cout << "您没有即将到期或已逾期的图书。" << endl;
+        }
+    }
+    
+    // 查询用户借阅信息
+    void queryBorrowInfo(const string& username) {
+        User* user = findUser(username);
+        if (user == nullptr) {
+            cout << "错误：未找到用户！" << endl;
+            return;
+        }
+        
+        if (user->borrowRecords.empty()) {
+            cout << "您没有任何借阅记录。" << endl;
+            return;
+        }
+        
+        cout << "\n=== 借阅信息查询结果 ===" << endl;
+        for (const BorrowRecord& record : user->borrowRecords) {
+            cout << "图书名称：" << record.bookName << endl;
+            cout << "借阅日期：" << record.borrowDate << endl;
+            cout << "归还日期：" << (record.returnDate.empty() ? "未归还" : record.returnDate) << endl;
+            cout << "当前状态：" << record.status << endl;
+            cout << "---------------------" << endl;
         }
     }
     
@@ -325,9 +413,15 @@ public:
             return false;
         }
         
-        // 检查用户是否已有未归还的图书
-        if (user->hasBorrowed) {
-            cout << "错误：您已有未归还的图书！请先归还再借阅新图书。" << endl;
+        // 检查用户是否已借阅了2本书
+        int borrowedCount = 0;
+        for (const BorrowRecord& record : user->borrowRecords) {
+            if (record.status == "已借阅") {
+                borrowedCount++;
+            }
+        }
+        if (borrowedCount >= 2) {
+            cout << "错误：您最多只能同时借阅2本书！请先归还部分图书再借阅新图书。" << endl;
             return false;
         }
         
@@ -337,11 +431,15 @@ public:
             return false;
         }
         
-        // 执行借阅操作
-        user->borrowedBook = bookName;
-        user->hasBorrowed = true;
+        // 创建新的借阅记录
+        BorrowRecord newRecord;
+        newRecord.bookName = bookName;
+        newRecord.borrowDate = getCurrentDate();
+        newRecord.returnDate = "";
+        newRecord.status = "已借阅";
+        user->borrowRecords.push_back(newRecord);
         
-        // 不再设置图书的全局借阅状态，只减少库存
+        // 减少图书库存
         book->stock--;
         
         // 保存数据
@@ -353,7 +451,7 @@ public:
     }
     
     // 归还图书
-    bool returnBook(string username) {
+    bool returnBook(string username, string bookName) {
         User* user = findUser(username);
         
         if (user == nullptr) {
@@ -361,25 +459,39 @@ public:
             return false;
         }
         
-        // 检查用户是否有未归还的图书
-        if (!user->hasBorrowed) {
-            cout << "错误：您没有未归还的图书！" << endl;
+        // 查找用户借阅的图书记录
+        BorrowRecord* recordToReturn = nullptr;
+        for (BorrowRecord& record : user->borrowRecords) {
+            if (record.bookName == bookName && record.status == "已借阅") {
+                recordToReturn = &record;
+                break;
+            }
+        }
+        
+        if (recordToReturn == nullptr) {
+            cout << "错误：您没有借阅这本图书或已归还！" << endl;
             return false;
         }
         
-        // 查找用户借阅的图书
-        Book* book = findBook(user->borrowedBook);
-        
+        // 查找图书
+        Book* book = findBook(bookName);
         if (book == nullptr) {
-            cout << "错误：未找到用户借阅的图书！" << endl;
+            cout << "错误：未找到图书！" << endl;
             return false;
         }
         
         // 执行归还操作
-        user->borrowedBook = "";
-        user->hasBorrowed = false;
+        recordToReturn->returnDate = getCurrentDate();
         
-        // 不再设置图书的全局借阅状态，只增加库存
+        // 检查是否逾期
+        int daysDiff = getDaysDiff(recordToReturn->borrowDate, recordToReturn->returnDate);
+        if (daysDiff > 30) {
+            recordToReturn->status = "逾期";
+        } else {
+            recordToReturn->status = "已归还";
+        }
+        
+        // 增加图书库存
         book->stock++;
         
         // 保存数据
@@ -450,6 +562,8 @@ int main() {
                         isAdmin = true;
                     } else {
                         isAdmin = false;
+                        // 普通用户登录后检查逾期提醒
+                        manager.checkOverdueBooks(username);
                     }
                     
                     goto mainMenu; // 登录成功后跳转到主菜单
@@ -497,18 +611,19 @@ int main() {
             cout << "6. 退出系统 - 关闭图书管理系统" << endl;
         } else {
             cout << "=== 用户功能菜单 ===" << endl;
-            cout << "1. 查询图书 - 根据书名模糊查找图书" << endl;
+            cout << "1. 查询图书 - 支持书名或作者名模糊查找" << endl;
             cout << "2. 显示所有图书 - 列出系统中所有的图书" << endl;
-            cout << "3. 借阅图书 - 借阅一本图书" << endl;
+            cout << "3. 借阅图书 - 借阅一本图书（最多同时借阅2本）" << endl;
             cout << "4. 归还图书 - 归还已借阅的图书" << endl;
-            cout << "5. 退出系统 - 关闭图书管理系统" << endl;
+            cout << "5. 查询借阅信息 - 查看个人借阅记录" << endl;
+            cout << "6. 退出系统 - 关闭图书管理系统" << endl;
         }
         cout << string(50, '-') << endl;
         
         if (isAdmin) {
             mainChoice = readIntegerInput("请选择功能(1-6)：");
         } else {
-            mainChoice = readIntegerInput("请选择功能(1-5)：");
+            mainChoice = readIntegerInput("请选择功能(1-6)：");
         }
         
         cin.ignore(); // 忽略换行符
@@ -574,12 +689,12 @@ int main() {
             // 用户功能
             switch (mainChoice) {
                 case 1: {
-                    string name;
+                    string keyword;
                     cout << "\n=== 查询图书 ===" << endl;
-                    cout << "提示：支持书名模糊匹配，例如输入\"三国\"将找到\"三国演义\"" << endl;
-                    cout << "请输入要查询的图书名称：";
-                    getline(cin, name);
-                    manager.searchBook(name);
+                    cout << "提示：支持书名或作者名模糊匹配，例如输入\"三国\"将找到\"三国演义\"，输入\"曹雪芹\"将找到\"红楼梦\"" << endl;
+                    cout << "请输入查询关键词：";
+                    getline(cin, keyword);
+                    manager.searchBook(keyword);
                     break;
                 }
                 case 2:
@@ -589,24 +704,32 @@ int main() {
                 case 3: {
                     string bookName;
                     cout << "\n=== 借阅图书 ===" << endl;
+                    cout << "提示：每位用户最多同时借阅2本书，每本书借阅期限为30天" << endl;
                     cout << "请输入要借阅的图书名称：";
                     getline(cin, bookName);
                     manager.borrowBook(username, bookName);
                     break;
                 }
                 case 4: {
+                    string bookName;
                     cout << "\n=== 归还图书 ===" << endl;
-                    manager.returnBook(username);
+                    cout << "请输入要归还的图书名称：";
+                    getline(cin, bookName);
+                    manager.returnBook(username, bookName);
                     break;
                 }
                 case 5:
+                    cout << "\n=== 查询借阅信息 ===" << endl;
+                    manager.queryBorrowInfo(username);
+                    break;
+                case 6:
                     cout << "\n" << string(50, '-') << endl;
                     cout << "感谢使用图书管理系统！" << endl;
                     cout << "系统已退出。" << endl;
                     cout << string(50, '-') << endl;
                     return 0;
                 default:
-                    cout << "\n错误：无效的功能选择！请输入1-5之间的整数。" << endl;
+                    cout << "\n错误：无效的功能选择！请输入1-6之间的整数。" << endl;
             }
         }
     }
