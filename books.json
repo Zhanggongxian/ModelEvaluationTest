@@ -1,122 +1,122 @@
-[
+﻿[
   {
     "name": "西游记",
     "author": "吴承恩",
-    "stock": 9,
-    "isBorrowed": true
+    "stock": 6,
+    "borrowedCount": 3
   },
   {
     "name": "红楼梦",
     "author": "曹雪芹",
     "stock": 8,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "三国演义",
     "author": "罗贯中",
     "stock": 15,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "水浒传",
     "author": "施耐庵",
     "stock": 12,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "儒林外史",
     "author": "吴敬梓",
     "stock": 5,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "聊斋志异",
     "author": "蒲松龄",
     "stock": 7,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "论语",
     "author": "孔子及其弟子",
     "stock": 20,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "道德经",
     "author": "老子",
     "stock": 18,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "唐诗三百首",
     "author": "蘅塘退士",
     "stock": 12,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "宋词选",
     "author": "胡云翼",
     "stock": 10,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "Pride and Prejudice",
     "author": "Jane Austen",
     "stock": 15,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "To Kill a Mockingbird",
     "author": "Harper Lee",
     "stock": 12,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "1984",
     "author": "George Orwell",
     "stock": 18,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "The Great Gatsby",
     "author": "F. Scott Fitzgerald",
     "stock": 10,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "The Catcher in the Rye",
     "author": "J.D. Salinger",
     "stock": 14,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "Harry Potter and the Philosopher's Stone",
     "author": "J.K. Rowling",
     "stock": 25,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "The Lord of the Rings",
     "author": "J.R.R. Tolkien",
     "stock": 18,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "The Hobbit",
     "author": "J.R.R. Tolkien",
     "stock": 15,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "Wuthering Heights",
     "author": "Emily Brontë",
     "stock": 12,
-    "isBorrowed": false
+    "borrowedCount": 0
   },
   {
     "name": "Jane Eyre",
     "author": "Charlotte Brontë",
     "stock": 14,
-    "isBorrowed": false
+    "borrowedCount": 0
   }
 ]
