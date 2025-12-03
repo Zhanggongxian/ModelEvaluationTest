@@ -9,6 +9,8 @@ set(SOURCES
     main.cpp
     BookManager.cpp
     Admin.cpp
+    User.cpp
+    BorrowManager.cpp
 )
 
 # 收集所有头文件
@@ -16,6 +18,8 @@ set(HEADERS
     Book.h
     BookManager.h
     Admin.h
+    User.h
+    BorrowManager.h
 )
 
 # 创建可执行文件
