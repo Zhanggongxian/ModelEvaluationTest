@@ -6,10 +6,9 @@
 class BookManager {
 private:
     std::vector<Book> books;
-    const std::string DATA_FILE = "books.dat";
+    const std::string DATA_FILE = "books.json";
     
     void loadFromFile();
-    void saveToFile();
     int findBookIndex(const std::string& bookName);
     
 public:
@@ -20,6 +19,8 @@ public:
     bool deleteBook(const std::string& bookName);
     bool updateBook(const std::string& bookName, const std::string& newAuthor, int newStock);
     Book* findBook(const std::string& bookName);
+    std::vector<Book> searchBooks(const std::string& keyword);
     void showAllBooks();
     void initializeDefaultBooks();
+    void saveToFile();
 };

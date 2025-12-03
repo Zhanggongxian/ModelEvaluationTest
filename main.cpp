@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <windows.h> // 用于设置控制台编码
+#include <limits>
 #include "Admin.h"
 #include "BookManager.h"
 
@@ -12,14 +13,48 @@ void setConsoleUTF8() {
     SetConsoleCP(CP_UTF8);
 }
 
+// 从控制台读取整数，处理非整数输入
+int readInt(const string& prompt) {
+    int value;
+    while (true) {
+        cout << prompt;
+        cin >> value;
+        
+        if (cin.fail()) {
+            cin.clear(); // 清除错误标志
+            cin.ignore(numeric_limits<streamsize>::max(), '\n'); // 忽略无效输入
+            cout << "输入无效！请输入一个整数。" << endl;
+        } else {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n'); // 忽略剩余的换行符
+            return value;
+        }
+    }
+}
+
+// 从控制台读取正整数，处理非整数和负数输入
+int readPositiveInt(const string& prompt) {
+    int value;
+    while (true) {
+        value = readInt(prompt);
+        if (value >= 0) {
+            return value;
+        } else {
+            cout << "输入无效！请输入一个非负整数。" << endl;
+        }
+    }
+}
+
 void showMenu() {
-    cout << "\n=== 图书管理系统 ===" << endl;
+    cout << "\n===================================" << endl;
+    cout << "          图书管理系统              " << endl;
+    cout << "===================================" << endl;
     cout << "1. 查看所有图书" << endl;
     cout << "2. 新增图书" << endl;
     cout << "3. 删除图书" << endl;
     cout << "4. 修改图书信息" << endl;
-    cout << "5. 查询图书" << endl;
+    cout << "5. 查询图书(支持模糊匹配)" << endl;
     cout << "6. 退出系统" << endl;
+    cout << "===================================" << endl;
     cout << "请选择操作(1-6): ";
 }
 
@@ -60,7 +95,14 @@ int main() {
     // 主菜单循环
     while (true) {
         showMenu();
-        cin >> choice;
+        
+        // 处理菜单选择输入
+        while (!(cin >> choice)) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "输入无效！请输入1-6之间的数字: ";
+        }
+        cin.ignore(numeric_limits<streamsize>::max(), '\n'); // 忽略剩余的换行符
         
         switch (choice) {
             case 1:
@@ -68,60 +110,101 @@ int main() {
                 break;
                 
             case 2:
+                cout << "\n=== 新增图书 ===" << endl;
                 cout << "请输入图书名称: ";
-                cin.ignore(); // 忽略之前的换行符
                 getline(cin, bookName);
+                
+                // 检查图书是否已存在
+                if (bookManager.findBook(bookName) != nullptr) {
+                    cout << "错误：图书《" << bookName << "》已存在！" << endl;
+                    break;
+                }
+                
                 cout << "请输入作者: ";
                 getline(cin, author);
-                cout << "请输入库存数量: ";
-                cin >> stock;
+                
+                // 读取库存数量（必须为非负整数）
+                stock = readPositiveInt("请输入库存数量: ");
+                
                 bookManager.addBook(bookName, author, stock);
+                bookManager.saveToFile(); // 自动保存
                 break;
                 
             case 3:
+                cout << "\n=== 删除图书 ===" << endl;
                 cout << "请输入要删除的图书名称: ";
-                cin.ignore();
                 getline(cin, bookName);
-                bookManager.deleteBook(bookName);
+                
+                // 检查图书是否存在
+                if (bookManager.findBook(bookName) == nullptr) {
+                    cout << "错误：图书《" << bookName << "》不存在！" << endl;
+                    break;
+                }
+                
+                if (bookManager.deleteBook(bookName)) {
+                    bookManager.saveToFile(); // 自动保存
+                }
                 break;
                 
             case 4:
+                cout << "\n=== 修改图书信息 ===" << endl;
                 cout << "请输入要修改的图书名称: ";
-                cin.ignore();
                 getline(cin, bookName);
+                
+                // 检查图书是否存在
+                if (bookManager.findBook(bookName) == nullptr) {
+                    cout << "错误：图书《" << bookName << "》不存在！" << endl;
+                    break;
+                }
+                
                 cout << "请输入新的作者: ";
                 getline(cin, author);
-                cout << "请输入新的库存数量: ";
-                cin >> stock;
-                bookManager.updateBook(bookName, author, stock);
+                
+                // 读取库存数量（必须为非负整数）
+                stock = readPositiveInt("请输入新的库存数量: ");
+                
+                if (bookManager.updateBook(bookName, author, stock)) {
+                    bookManager.saveToFile(); // 自动保存
+                }
                 break;
                 
             case 5:
-                cout << "请输入要查询的图书名称: ";
-                cin.ignore();
-                getline(cin, bookName);
                 {
-                    Book* book = bookManager.findBook(bookName);
-                    if (book) {
-                        cout << "\n=== 图书信息 ===" << endl;
-                        cout << "图书名称: " << book->name << endl;
-                        cout << "作者: " << book->author << endl;
-                        cout << "库存: " << book->stock << endl;
-                        cout << "==================" << endl;
+                    cout << "\n=== 查询图书 ===" << endl;
+                    cout << "请输入查询关键词: ";
+                    getline(cin, bookName);
+                    
+                    vector<Book> results = bookManager.searchBooks(bookName);
+                    if (results.empty()) {
+                        cout << "未找到包含关键词\"" << bookName << "\"的图书！" << endl;
                     } else {
-                        cout << "未找到图书《" << bookName << "》！" << endl;
+                        cout << "\n=== 查询结果 ===" << endl;
+                        cout << "编号 | 图书名称 | 作者 | 库存" << endl;
+                        cout << "-------------------------------" << endl;
+                        for (size_t i = 0; i < results.size(); ++i) {
+                            cout << i + 1 << " | " 
+                                  << results[i].name << " | " 
+                                  << results[i].author << " | " 
+                                  << results[i].stock << endl;
+                        }
+                        cout << "===============================" << endl;
                     }
                 }
                 break;
                 
             case 6:
-                cout << "正在退出系统..." << endl;
+                cout << "\n正在退出系统..." << endl;
+                cout << "感谢使用图书管理系统！" << endl;
                 return 0;
                 
             default:
-                cout << "无效的选择，请重新输入！" << endl;
+                cout << "\n无效的选择！请输入1-6之间的数字。" << endl;
                 break;
         }
+        
+        // 操作完成后暂停，让用户查看结果
+        cout << "\n按回车键继续...";
+        cin.get();
     }
     
     return 0;
