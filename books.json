@@ -1,0 +1,79 @@
+[
+    {
+        "author": "曹雪芹",
+        "borrower": "",
+        "isBorrowed": false,
+        "name": "红楼梦",
+        "stock": 10
+    },
+    {
+        "author": "罗贯中",
+        "borrower": "",
+        "isBorrowed": false,
+        "name": "三国演义",
+        "stock": 15
+    },
+    {
+        "author": "施耐庵",
+        "borrower": "",
+        "isBorrowed": false,
+        "name": "水浒传",
+        "stock": 12
+    },
+    {
+        "author": "吴承恩",
+        "borrower": "",
+        "isBorrowed": false,
+        "name": "西游记",
+        "stock": 8
+    },
+    {
+        "author": "孔子弟子及再传弟子",
+        "borrower": "",
+        "isBorrowed": false,
+        "name": "论语",
+        "stock": 20
+    },
+    {
+        "author": "F. Scott Fitzgerald",
+        "borrower": "",
+        "isBorrowed": false,
+        "name": "The Great Gatsby",
+        "stock": 5
+    },
+    {
+        "author": "George Orwell",
+        "borrower": "",
+        "isBorrowed": false,
+        "name": "1984",
+        "stock": 8
+    },
+    {
+        "author": "Jane Austen",
+        "borrower": "",
+        "isBorrowed": false,
+        "name": "Pride and Prejudice",
+        "stock": 6
+    },
+    {
+        "author": "J.D. Salinger",
+        "borrower": "",
+        "isBorrowed": false,
+        "name": "The Catcher in the Rye",
+        "stock": 7
+    },
+    {
+        "author": "sx",
+        "borrower": "",
+        "isBorrowed": false,
+        "name": "sx",
+        "stock": 1000
+    },
+    {
+        "author": "张功贤",
+        "borrower": "user",
+        "isBorrowed": true,
+        "name": "三国",
+        "stock": 998
+    }
+]
