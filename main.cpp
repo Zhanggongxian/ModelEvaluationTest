@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <fstream>
 #include <limits>
+#include <ctime>
 
 // Windows中文编码支持
 #ifdef _WIN32
@@ -30,11 +31,25 @@ public:
     Book(string n, string a, int s) : name(n), author(a), stock(s) {}
 };
 
+// 用户类
+class User {
+public:
+    string username;
+    string password;
+    string borrowedBook; // 借阅的图书名称，空表示未借阅
+    bool isAdmin; // 是否为管理员
+
+    User(string u, string p, bool admin = false) : username(u), password(p), borrowedBook(""), isAdmin(admin) {}
+};
+
 // 图书管理系统类
 class LibrarySystem {
 private:
     vector<Book> books;
-    const string DATA_FILE = "books.json";
+    vector<User> users;
+    const string BOOKS_FILE = "books.json";
+    const string USERS_FILE = "users.json";
+    User* currentUser; // 当前登录用户
 
     // 验证用户输入是否为整数
     bool validateIntegerInput(int& input) {
@@ -48,7 +63,7 @@ private:
 
     // 从文件加载图书数据
     void loadBooks() {
-        ifstream file(DATA_FILE);
+        ifstream file(BOOKS_FILE);
         if (!file.is_open()) {
             // 如果文件不存在，创建默认图书
             createDefaultBooks();
@@ -78,6 +93,9 @@ private:
             int stock = 0;
 
             // 解析name字段
+            size_t namePos = content.find("\"name\":", pos);
+            if (namePos == string::npos) break;
+            pos = namePos + 7; // 跳过"name":
             while (pos < content.size() && content[pos] != '"') pos++;
             if (pos < content.size()) pos++;
             size_t start = pos;
@@ -86,6 +104,9 @@ private:
             pos++;
 
             // 解析author字段
+            size_t authorPos = content.find("\"author\":", pos);
+            if (authorPos == string::npos) break;
+            pos = authorPos + 9; // 跳过"author":
             while (pos < content.size() && content[pos] != '"') pos++;
             if (pos < content.size()) pos++;
             start = pos;
@@ -94,6 +115,9 @@ private:
             pos++;
 
             // 解析stock字段
+            size_t stockPos = content.find("\"stock\":", pos);
+            if (stockPos == string::npos) break;
+            pos = stockPos + 8; // 跳过"stock":
             while (pos < content.size() && !isdigit(content[pos])) pos++;
             start = pos;
             while (pos < content.size() && isdigit(content[pos])) pos++;
@@ -115,7 +139,7 @@ private:
 
     // 保存图书数据到文件
     void saveBooks() {
-        ofstream file(DATA_FILE);
+        ofstream file(BOOKS_FILE);
         if (!file.is_open()) {
             cout << "保存文件失败！" << endl;
             return;
@@ -130,6 +154,119 @@ private:
             file << "    \"stock\": " << book.stock << endl;
             file << "  }";
             if (i != books.size() - 1) {
+                file << ",";
+            }
+            file << "\n";
+        }
+        file << "]" << endl;
+
+        file.close();
+    }
+
+    // 从文件加载用户数据
+    void loadUsers() {
+        ifstream file(USERS_FILE);
+        if (!file.is_open()) {
+            // 如果文件不存在，创建默认用户
+            createDefaultUsers();
+            return;
+        }
+
+        string content((istreambuf_iterator<char>(file)), istreambuf_iterator<char>());
+        file.close();
+
+        if (content.empty()) {
+            createDefaultUsers();
+            return;
+        }
+
+        // 解析JSON格式的数据
+        size_t pos = 0;
+        // 跳过开头的[
+        if (content[pos] == '[') pos++;
+
+        while (pos < content.size()) {
+            // 查找{
+            if (content[pos] == '{') pos++;
+            else if (isspace(content[pos])) pos++;
+            else break;
+
+            string username, password, borrowedBook;
+            bool isAdmin = false;
+
+            // 解析username字段
+            size_t usernamePos = content.find("\"username\":", pos);
+            if (usernamePos == string::npos) break;
+            pos = usernamePos + 11; // 跳过"username":
+            while (pos < content.size() && content[pos] != '"') pos++;
+            if (pos < content.size()) pos++;
+            size_t start = pos;
+            while (pos < content.size() && content[pos] != '"') pos++;
+            username = content.substr(start, pos - start);
+            pos++;
+
+            // 解析password字段
+            size_t passwordPos = content.find("\"password\":", pos);
+            if (passwordPos == string::npos) break;
+            pos = passwordPos + 11; // 跳过"password":
+            while (pos < content.size() && content[pos] != '"') pos++;
+            if (pos < content.size()) pos++;
+            start = pos;
+            while (pos < content.size() && content[pos] != '"') pos++;
+            password = content.substr(start, pos - start);
+            pos++;
+
+            // 解析borrowedBook字段
+            size_t borrowedBookPos = content.find("\"borrowedBook\":", pos);
+            if (borrowedBookPos == string::npos) break;
+            pos = borrowedBookPos + 15; // 跳过"borrowedBook":
+            while (pos < content.size() && content[pos] != '"') pos++;
+            if (pos < content.size()) pos++;
+            start = pos;
+            while (pos < content.size() && content[pos] != '"') pos++;
+            borrowedBook = content.substr(start, pos - start);
+            pos++;
+
+            // 解析isAdmin字段
+            size_t adminPos = content.find("\"isAdmin\":", pos);
+            if (adminPos == string::npos) break;
+            pos = adminPos + 10; // 跳过"isAdmin":
+            while (pos < content.size() && (content[pos] != 't' && content[pos] != 'f')) pos++;
+            if (pos < content.size()) {
+                isAdmin = (content[pos] == 't');
+            }
+
+            users.emplace_back(username, password, isAdmin);
+            users.back().borrowedBook = borrowedBook;
+
+            // 查找下一个}
+            while (pos < content.size() && content[pos] != '}') pos++;
+            if (pos < content.size()) pos++;
+
+            // 查找逗号或]
+            while (pos < content.size() && content[pos] != ',' && content[pos] != ']') pos++;
+            if (pos < content.size() && content[pos] == ',') pos++;
+        }
+    }
+
+    // 保存用户数据到文件
+    void saveUsers() {
+        ofstream file(USERS_FILE);
+        if (!file.is_open()) {
+            cout << "保存文件失败！" << endl;
+            return;
+        }
+
+        file << "[\n";
+        for (size_t i = 0; i < users.size(); ++i) {
+            const auto& user = users[i];
+            file << "  {" << endl;
+            file << "    \"username\": \"" << user.username << "\"," << endl;
+            file << "    \"password\": \"" << user.password << "\"," << endl;
+            file << "    \"borrowedBook\": \"" << user.borrowedBook << "\"," << endl;
+            file << "    \"isAdmin\": " << (user.isAdmin ? "true" : "false") << endl;
+            file << "  }";
+            if (i != users.size() - 1) {
                 file << ",";
             }
             file << "\n";
@@ -168,28 +305,96 @@ private:
         saveBooks();
     }
 
+    // 创建默认用户
+    void createDefaultUsers() {
+        // 管理员用户
+        users.emplace_back("admin", "admin", true);
+        // 默认测试用户
+        users.emplace_back("user", "user", false);
+        
+        saveUsers();
+    }
+
+    // 检查用户名是否已存在
+    bool usernameExists(const string& username) {
+        for (const auto& user : users) {
+            if (user.username == username) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 public:
-    LibrarySystem() {
+    LibrarySystem() : currentUser(nullptr) {
         loadBooks();
+        loadUsers();
     }
 
     ~LibrarySystem() {
         saveBooks();
+        saveUsers();
     }
 
-    // 管理员登录
-    bool adminLogin() {
+    // 用户注册
+    bool registerUser() {
         string username, password;
-        cout << "请输入管理员用户名: ";
+        cout << "请输入用户名: ";
         cin >> username;
-        cout << "请输入管理员密码: ";
+
+        // 检查用户名是否唯一
+        if (usernameExists(username)) {
+            cout << "错误：用户名已存在！" << endl;
+            return false;
+        }
+
+        cout << "请输入密码: ";
         cin >> password;
 
-        return username == "admin" && password == "admin";
+        users.emplace_back(username, password, false);
+        saveUsers();
+        cout << "注册成功！" << endl;
+        return true;
     }
 
-    // 新增图书
+    // 用户登录
+    bool login() {
+        string username, password;
+        cout << "请输入用户名: ";
+        cin >> username;
+        cout << "请输入密码: ";
+        cin >> password;
+
+        for (auto& user : users) {
+            if (user.username == username && user.password == password) {
+                currentUser = &user;
+                cout << "\n登录成功！欢迎 " << username << " 使用图书管理系统。" << endl;
+                return true;
+            }
+        }
+
+        cout << "\n登录失败！用户名或密码错误。" << endl;
+        return false;
+    }
+
+    // 用户登出
+    void logout() {
+        currentUser = nullptr;
+        cout << "已登出系统。" << endl;
+    }
+
+    // 获取当前登录用户
+    User* getCurrentUser() {
+        return currentUser;
+    }
+
+    // 新增图书（管理员功能）
     void addBook() {
+        if (!currentUser || !currentUser->isAdmin) {
+            cout << "错误：只有管理员才能执行此操作！" << endl;
+            return;
+        }
+
         string name, author;
         int stock;
 
@@ -219,8 +424,13 @@ public:
         cout << "图书添加成功！" << endl;
     }
 
-    // 删除图书
+    // 删除图书（管理员功能）
     void deleteBook() {
+        if (!currentUser || !currentUser->isAdmin) {
+            cout << "错误：只有管理员才能执行此操作！" << endl;
+            return;
+        }
+
         string name;
         cout << "请输入要删除的图书名称: ";
         cin.ignore();
@@ -231,6 +441,12 @@ public:
         });
 
         if (it != books.end()) {
+            // 检查图书是否有库存
+            if (it->stock > 0) {
+                cout << "错误：该图书还有库存，无法删除！" << endl;
+                return;
+            }
+
             books.erase(it);
             saveBooks();
             cout << "图书删除成功！" << endl;
@@ -239,8 +455,13 @@ public:
         }
     }
 
-    // 修改图书信息
+    // 修改图书信息（管理员功能）
     void updateBook() {
+        if (!currentUser || !currentUser->isAdmin) {
+            cout << "错误：只有管理员才能执行此操作！" << endl;
+            return;
+        }
+
         string name;
         cout << "请输入要修改的图书名称: ";
         cin.ignore();
@@ -296,6 +517,11 @@ public:
 
     // 查询图书
     void searchBook() {
+        if (!currentUser) {
+            cout << "错误：请先登录！" << endl;
+            return;
+        }
+
         string name;
         cout << "请输入要查询的图书名称: ";
         cin.ignore();
@@ -316,6 +542,11 @@ public:
 
     // 显示所有图书
     void showAllBooks() {
+        if (!currentUser) {
+            cout << "错误：请先登录！" << endl;
+            return;
+        }
+
         if (books.empty()) {
             cout << "暂无图书信息！" << endl;
             return;
@@ -326,70 +557,220 @@ public:
             cout << "名称: " << book.name << ", 作者: " << book.author << ", 库存: " << book.stock << endl;
         }
     }
+
+    // 借阅图书
+    void borrowBook() {
+        if (!currentUser || currentUser->isAdmin) {
+            cout << "错误：只有普通用户才能借阅图书！" << endl;
+            return;
+        }
+
+        // 检查是否已有未归还的图书
+        if (!currentUser->borrowedBook.empty()) {
+            cout << "错误：您已有未归还的图书（" << currentUser->borrowedBook << "），请先归还后再借阅新图书！" << endl;
+            return;
+        }
+
+        string name;
+        cout << "请输入要借阅的图书名称: ";
+        cin.ignore();
+        getline(cin, name);
+
+        auto it = find_if(books.begin(), books.end(), [&name](const Book& book) {
+            return book.name == name;
+        });
+
+        if (it != books.end()) {
+            // 检查库存
+            if (it->stock <= 0) {
+                cout << "错误：该图书库存为0，无法借阅！" << endl;
+                return;
+            }
+
+                // 执行借阅操作
+            it->stock--;
+            currentUser->borrowedBook = it->name;
+            
+            saveBooks();
+            saveUsers();
+            cout << "借阅成功！您已借阅图书：" << it->name << endl;
+        } else {
+            cout << "未找到该图书！" << endl;
+        }
+    }
+
+    // 归还图书
+    void returnBook() {
+        if (!currentUser || currentUser->isAdmin) {
+            cout << "错误：只有普通用户才能归还图书！" << endl;
+            return;
+        }
+
+        // 检查是否有未归还的图书
+        if (currentUser->borrowedBook.empty()) {
+            cout << "错误：您没有未归还的图书！" << endl;
+            return;
+        }
+
+        string name = currentUser->borrowedBook;
+        auto it = find_if(books.begin(), books.end(), [&name](const Book& book) {
+            return book.name == name;
+        });
+
+        if (it != books.end()) {
+            // 执行归还操作
+            it->stock++;
+            currentUser->borrowedBook = "";
+            
+            saveBooks();
+            saveUsers();
+            cout << "归还成功！您已归还图书：" << it->name << endl;
+        } else {
+            cout << "错误：未找到您借阅的图书！" << endl;
+        }
+    }
+
+    // 显示用户借阅信息
+    void showUserInfo() {
+        if (!currentUser) {
+            cout << "错误：请先登录！" << endl;
+            return;
+        }
+
+        cout << "用户信息: " << endl;
+        cout << "用户名: " << currentUser->username << endl;
+        cout << "身份: " << (currentUser->isAdmin ? "管理员" : "普通用户") << endl;
+        if (currentUser->borrowedBook.empty()) {
+            cout << "当前借阅: 无" << endl;
+        } else {
+            cout << "当前借阅: " << currentUser->borrowedBook << endl;
+        }
+    }
 };
 
 int main() {
     initConsole();
     LibrarySystem system;
 
-    // 管理员登录
-    cout << "=========================================" << endl;
-    cout << "          图书管理系统 v1.0              " << endl;
-    cout << "=========================================" << endl;
-    
-    if (!system.adminLogin()) {
-        cout << "\n登录失败！用户名或密码错误。" << endl;
-        return 0;
-    }
-    cout << "\n登录成功！欢迎使用图书管理系统。" << endl;
+    // 登录菜单
+    int loginChoice;
+    do {
+        cout << "=========================================" << endl;
+        cout << "          图书管理系统 v2.0              " << endl;
+        cout << "=========================================" << endl;
+        cout << "1. 用户登录" << endl;
+        cout << "2. 用户注册" << endl;
+        cout << "0. 退出系统" << endl;
+        cout << "=========================================" << endl;
+        cout << "请输入操作选项 (0-2): ";
+        
+        // 验证用户输入是否为整数
+        while (!(cin >> loginChoice) || loginChoice < 0 || loginChoice > 2) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "错误：请输入有效的选项 (0-2): ";
+        }
 
+        switch (loginChoice) {
+            case 1:
+                if (system.login()) {
+                    goto mainMenu; // 登录成功，进入主菜单
+                }
+                break;
+            case 2:
+                system.registerUser();
+                break;
+            case 0:
+                cout << "\n退出系统..." << endl;
+                cout << "感谢使用图书管理系统！" << endl;
+                return 0;
+            default:
+                cout << "\n错误：无效选项，请重新输入！" << endl;
+        }
+        
+        // 等待用户按任意键继续
+        cout << "\n按任意键继续..." << endl;
+        cin.ignore();
+        cin.get();
+    } while (true);
+
+mainMenu:
     // 主菜单
     int choice;
     do {
         cout << "\n=========================================" << endl;
         cout << "                主菜单                   " << endl;
         cout << "=========================================" << endl;
-        cout << "1. 新增图书" << endl;
-        cout << "2. 删除图书" << endl;
-        cout << "3. 修改图书信息" << endl;
-        cout << "4. 查询图书" << endl;
-        cout << "5. 显示所有图书" << endl;
-        cout << "0. 退出系统" << endl;
+        cout << "1. 查询图书" << endl;
+        cout << "2. 显示所有图书" << endl;
+        cout << "3. 借阅图书" << endl;
+        cout << "4. 归还图书" << endl;
+        cout << "5. 查看用户信息" << endl;
+        if (system.getCurrentUser()->isAdmin) {
+            cout << "6. 新增图书" << endl;
+            cout << "7. 删除图书" << endl;
+            cout << "8. 修改图书信息" << endl;
+        }
+        cout << "0. 退出登录" << endl;
         cout << "=========================================" << endl;
-        cout << "请输入操作选项 (0-5): ";
+        cout << "请输入操作选项: ";
         
         // 验证用户输入是否为整数
-        while (!(cin >> choice) || choice < 0 || choice > 5) {
+        while (!(cin >> choice) || choice < 0 || (system.getCurrentUser()->isAdmin && choice > 8) || (!system.getCurrentUser()->isAdmin && choice > 5)) {
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "错误：请输入有效的选项 (0-5): ";
+            cout << "错误：请输入有效的选项: ";
         }
 
         switch (choice) {
             case 1:
-                cout << "\n--- 新增图书 ---" << endl;
-                system.addBook();
-                break;
-            case 2:
-                cout << "\n--- 删除图书 ---" << endl;
-                system.deleteBook();
-                break;
-            case 3:
-                cout << "\n--- 修改图书信息 ---" << endl;
-                system.updateBook();
-                break;
-            case 4:
                 cout << "\n--- 查询图书 ---" << endl;
                 system.searchBook();
                 break;
-            case 5:
+            case 2:
                 cout << "\n--- 显示所有图书 ---" << endl;
                 system.showAllBooks();
                 break;
-            case 0:
-                cout << "\n退出系统..." << endl;
-                cout << "感谢使用图书管理系统！" << endl;
+            case 3:
+                cout << "\n--- 借阅图书 ---" << endl;
+                system.borrowBook();
                 break;
+            case 4:
+                cout << "\n--- 归还图书 ---" << endl;
+                system.returnBook();
+                break;
+            case 5:
+                cout << "\n--- 查看用户信息 ---" << endl;
+                system.showUserInfo();
+                break;
+            case 6:
+                if (system.getCurrentUser()->isAdmin) {
+                    cout << "\n--- 新增图书 ---" << endl;
+                    system.addBook();
+                } else {
+                    cout << "\n错误：无效选项！" << endl;
+                }
+                break;
+            case 7:
+                if (system.getCurrentUser()->isAdmin) {
+                    cout << "\n--- 删除图书 ---" << endl;
+                    system.deleteBook();
+                } else {
+                    cout << "\n错误：无效选项！" << endl;
+                }
+                break;
+            case 8:
+                if (system.getCurrentUser()->isAdmin) {
+                    cout << "\n--- 修改图书信息 ---" << endl;
+                    system.updateBook();
+                } else {
+                    cout << "\n错误：无效选项！" << endl;
+                }
+                break;
+            case 0:
+                system.logout();
+                cout << "\n退出登录..." << endl;
+                return main(); // 退出登录，返回登录菜单
             default:
                 cout << "\n错误：无效选项，请重新输入！" << endl;
         }
