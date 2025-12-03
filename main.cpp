@@ -6,6 +6,9 @@
 #include "BookManager.h"
 #include "BorrowManager.h"
 
+// 声明strptime函数，避免编译错误
+time_t strptime(const char* s, const char* format, struct tm* tm);
+
 using namespace std;
 
 // 设置控制台编码为UTF-8
@@ -314,27 +317,7 @@ int main() {
                                     break;
                                     
                                 case 5:
-                                    {
-                                        cout << "\n=== 借阅记录 ===" << endl;
-                                        User* currentUser = borrowManager.getCurrentUser();
-                                        if (currentUser) {
-                                            const vector<BorrowRecord>& records = currentUser->getBorrowRecords();
-                                            if (records.empty()) {
-                                                cout << "暂无借阅记录！" << endl;
-                                            } else {
-                                                cout << "编号 | 图书名称 | 借阅日期 | 归还日期 | 状态" << endl;
-                                                cout << "------------------------------------------------" << endl;
-                                                for (size_t i = 0; i < records.size(); ++i) {
-                                                    cout << i + 1 << " | " 
-                                                          << records[i].bookName << " | " 
-                                                          << records[i].borrowDate << " | " 
-                                                          << (records[i].isReturned ? records[i].returnDate : "未归还") << " | " 
-                                                          << (records[i].isReturned ? "已归还" : "借阅中") << endl;
-                                                }
-                                                cout << "================================================" << endl;
-                                            }
-                                        }
-                                    }
+                                    borrowManager.viewBorrowRecords();
                                     break;
                                     
                                 case 6:

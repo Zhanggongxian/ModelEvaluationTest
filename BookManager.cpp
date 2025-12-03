@@ -137,10 +137,15 @@ std::vector<Book> BookManager::searchBooks(const std::string& keyword) {
     
     for (const auto& book : books) {
         std::string lowerName = book.name;
+        std::string lowerAuthor = book.author;
         std::transform(lowerName.begin(), lowerName.end(), lowerName.begin(),
                        [](unsigned char c) { return std::tolower(c); });
+        std::transform(lowerAuthor.begin(), lowerAuthor.end(), lowerAuthor.begin(),
+                       [](unsigned char c) { return std::tolower(c); });
         
-        if (lowerName.find(lowerKeyword) != std::string::npos) {
+        // 支持通过书名或作者名模糊查询
+        if (lowerName.find(lowerKeyword) != std::string::npos || 
+            lowerAuthor.find(lowerKeyword) != std::string::npos) {
             results.push_back(book);
         }
     }

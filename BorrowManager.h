@@ -37,6 +37,9 @@ public:
     // 归还图书
     bool returnBook(const std::string& bookName);
     
+    // 查看借阅记录
+    void viewBorrowRecords() const;
+    
     // 保存用户数据到文件
     void saveToFile();
     

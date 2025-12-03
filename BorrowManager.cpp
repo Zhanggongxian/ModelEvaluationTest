@@ -6,6 +6,9 @@
 #include <sstream>
 #include <iomanip>
 
+// 声明strptime函数，避免编译错误
+time_t strptime(const char* s, const char* format, struct tm* tm);
+
 using json = nlohmann::json;
 using namespace std;
 
@@ -92,6 +95,23 @@ bool BorrowManager::loginUser(const string& username, const string& password) {
     
     currentUser = &users[index];
     cout << "登录成功！欢迎，" << username << "！" << endl;
+    
+    // 检查是否有未归还的图书
+    vector<BorrowRecord> unreturnedBooks = currentUser->getUnreturnedBooks();
+    if (!unreturnedBooks.empty()) {
+        cout << "\n=== 借阅提醒 ===" << endl;
+        for (const auto& record : unreturnedBooks) {
+            int daysRemaining = User::calculateDaysUntilDue(record.borrowDate);
+            if (daysRemaining < 0) {
+                cout << "⚠️  图书《" << record.bookName << "》已逾期 " << -daysRemaining << " 天，请尽快归还！" << endl;
+            } else if (daysRemaining <= 3) {
+                cout << "⚠️  图书《" << record.bookName << "》即将到期，还有 " << daysRemaining << " 天！" << endl;
+            } else {
+                cout << "📚  图书《" << record.bookName << "》还有 " << daysRemaining << " 天到期" << endl;
+            }
+        }
+    }
+    
     return true;
 }
 
@@ -110,9 +130,10 @@ bool BorrowManager::borrowBook(const string& bookName) {
         return false;
     }
     
-    // 检查是否有未归还的图书
-    if (currentUser->hasUnreturnedBook()) {
-        cout << "您还有未归还的图书《" << currentUser->getUnreturnedBook() << "》，无法借阅新图书！" << endl;
+    // 检查是否已经借阅了2本书
+    int unreturnedCount = currentUser->getUnreturnedBookCount();
+    if (unreturnedCount >= 2) {
+        cout << "您已经借阅了 " << unreturnedCount << " 本书，最多只能借阅2本！" << endl;
         return false;
     }
     
@@ -140,6 +161,7 @@ bool BorrowManager::borrowBook(const string& bookName) {
     saveToFile();
     
     cout << "成功借阅图书《" << bookName << "》！" << endl;
+    cout << "您当前共借阅了 " << (unreturnedCount + 1) << " 本书，还可以借阅 " << (2 - (unreturnedCount + 1)) << " 本。" << endl;
     return true;
 }
 
@@ -150,7 +172,16 @@ bool BorrowManager::returnBook(const string& bookName) {
     }
     
     // 检查是否有该图书的未归还记录
-    if (currentUser->getUnreturnedBook() != bookName) {
+    vector<BorrowRecord> unreturnedBooks = currentUser->getUnreturnedBooks();
+    bool hasRecord = false;
+    for (const auto& record : unreturnedBooks) {
+        if (record.bookName == bookName) {
+            hasRecord = true;
+            break;
+        }
+    }
+    
+    if (!hasRecord) {
         cout << "您没有借阅过《" << bookName << "》或者该图书已经归还！" << endl;
         return false;
     }
@@ -169,7 +200,49 @@ bool BorrowManager::returnBook(const string& bookName) {
     saveToFile();
     
     cout << "成功归还图书《" << bookName << "》！" << endl;
+    cout << "您当前还借阅了 " << (unreturnedBooks.size() - 1) << " 本书。" << endl;
     return true;
+}
+
+void BorrowManager::viewBorrowRecords() const {
+    if (!currentUser) {
+        cout << "请先登录！" << endl;
+        return;
+    }
+    
+    const vector<BorrowRecord>& records = currentUser->getBorrowRecords();
+    
+    if (records.empty()) {
+        cout << "您暂无借阅记录！" << endl;
+        return;
+    }
+    
+    cout << "\n=== 我的借阅记录 ===" << endl;
+    cout << "编号 | 图书名称 | 借阅日期 | 归还日期 | 当前状态 | 到期情况" << endl;
+    cout << "-------------------------------------------------------------" << endl;
+    
+    for (size_t i = 0; i < records.size(); ++i) {
+        const BorrowRecord& record = records[i];
+        string status = record.isReturned ? "已归还" : "未归还";
+        string dueInfo = "";
+        
+        if (!record.isReturned) {
+            int daysRemaining = User::calculateDaysUntilDue(record.borrowDate);
+            if (daysRemaining < 0) {
+                dueInfo = "已逾期 " + to_string(-daysRemaining) + " 天";
+            } else {
+                dueInfo = "还有 " + to_string(daysRemaining) + " 天到期";
+            }
+        }
+        
+        cout << i + 1 << " | " 
+             << record.bookName << " | " 
+             << record.borrowDate << " | " 
+             << (record.isReturned ? record.returnDate : "-" ) << " | " 
+             << status << " | " 
+             << dueInfo << endl;
+    }
+    cout << "=============================================================" << endl;
 }
 
 void BorrowManager::saveToFile() {
