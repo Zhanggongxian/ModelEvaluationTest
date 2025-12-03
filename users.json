@@ -1,0 +1,20 @@
+[
+  {
+    "username": "admin",
+    "password": "admin",
+    "borrowedBook": "",
+    "isAdmin": true
+  },
+  {
+    "username": "user",
+    "password": "user",
+    "borrowedBook": "西游记",
+    "isAdmin": false
+  },
+  {
+    "username": "zgx",
+    "password": "zgx",
+    "borrowedBook": "",
+    "isAdmin": false
+  }
+]
