@@ -1,0 +1,29 @@
+﻿[
+  {
+    "username": "admin",
+    "password": "admin",
+    "isAdmin": true,
+    "borrowedBooks": [
+    ]
+  },
+  {
+    "username": "user",
+    "password": "user",
+    "isAdmin": false,
+    "borrowedBooks": [
+    ]
+  },
+  {
+    "username": "zgx",
+    "password": "zgx",
+    "isAdmin": false,
+    "borrowedBooks": [
+      {
+        "bookName": "西游记",
+        "borrowTime": 1764773525,
+        "returnTime": 0,
+        "isReturned": false
+      }
+    ]
+  }
+]
