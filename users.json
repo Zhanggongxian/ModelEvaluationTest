@@ -1,0 +1,25 @@
+[
+    {
+        "borrowRecords": null,
+        "password": "user",
+        "username": "user"
+    },
+    {
+        "borrowRecords": [
+            {
+                "bookName": "三国",
+                "borrowDate": "2025-12-03",
+                "returnDate": "",
+                "status": "已借阅"
+            },
+            {
+                "bookName": "三国演义",
+                "borrowDate": "2025-12-03",
+                "returnDate": "",
+                "status": "已借阅"
+            }
+        ],
+        "password": "zgx",
+        "username": "zgx"
+    }
+]
