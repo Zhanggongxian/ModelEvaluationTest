@@ -1,6 +1,13 @@
 [
     {
-        "borrowRecords": null,
+        "borrowRecords": [
+            {
+                "bookName": "三国演义",
+                "borrowDate": "2025-12-04",
+                "returnDate": "",
+                "status": "已借阅"
+            }
+        ],
         "password": "user",
         "username": "user"
     },
@@ -15,11 +22,23 @@
             {
                 "bookName": "三国演义",
                 "borrowDate": "2025-12-03",
+                "returnDate": "2025-12-04",
+                "status": "已归还"
+            },
+            {
+                "bookName": "西游记",
+                "borrowDate": "2025-12-04",
+                "returnDate": "2025-12-04",
+                "status": "已归还"
+            },
+            {
+                "bookName": "测试",
+                "borrowDate": "2025-12-04",
                 "returnDate": "",
                 "status": "已借阅"
             },
             {
-                "bookName": "西游记",
+                "bookName": "测试",
                 "borrowDate": "2025-12-04",
                 "returnDate": "",
                 "status": "已借阅"

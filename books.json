@@ -17,7 +17,7 @@
     {
         "author": "吴承恩",
         "name": "西游记",
-        "stock": 7
+        "stock": 8
     },
     {
         "author": "孔子弟子及再传弟子",
@@ -53,5 +53,10 @@
         "author": "张功贤",
         "name": "三国",
         "stock": 998
+    },
+    {
+        "author": "测试",
+        "name": "测试",
+        "stock": 0
     }
 ]

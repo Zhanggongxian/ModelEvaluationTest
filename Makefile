@@ -4,12 +4,11 @@ CC = g++
 CFLAGS = -std=c++11 -Wall
 TARGET = BookManager
 SOURCE = BookManager.cpp
-
 all: $(TARGET)
 
 $(TARGET): $(SOURCE)
+$(TARGET): $(SOURCE)
 	$(CC) $(CFLAGS) -o $(TARGET) $(SOURCE)
-
 run:
 	./$(TARGET)
 
