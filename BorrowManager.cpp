@@ -270,3 +270,55 @@ void BorrowManager::initializeDefaultUser() {
     users.emplace_back("user", "user");
     cout << "已初始化默认用户：用户名 user，密码 user" << endl;
 }
+
+vector<BorrowManager::TopBook> BorrowManager::getTop2BorrowedBooks() const {
+    // 统计所有用户30天内的借阅记录
+    map<string, int> bookBorrowCount;
+    time_t now = time(nullptr);
+    const int THIRTY_DAYS_SECONDS = 30 * 24 * 60 * 60;
+    
+    // 遍历所有用户
+    for (const auto& user : users) {
+        const vector<BorrowRecord>& records = user.getBorrowRecords();
+        
+        // 遍历用户的所有借阅记录
+        for (const auto& record : records) {
+            // 解析借阅日期
+            struct tm borrow_tm = {0};
+            strptime(record.borrowDate.c_str(), "%Y-%m-%d %H:%M:%S", &borrow_tm);
+            time_t borrow_time = mktime(&borrow_tm);
+            
+            // 检查是否在30天内
+            if (now - borrow_time <= THIRTY_DAYS_SECONDS) {
+                // 增加借阅计数
+                bookBorrowCount[record.bookName]++;
+            }
+        }
+    }
+    
+    // 将map转换为vector以便排序
+    vector<pair<string, int>> countVector(bookBorrowCount.begin(), bookBorrowCount.end());
+    
+    // 按借阅次数降序排序
+    sort(countVector.begin(), countVector.end(), 
+         [](const pair<string, int>& a, const pair<string, int>& b) {
+             return a.second > b.second;
+         });
+    
+    // 取前2名
+    vector<TopBook> topBooks;
+    for (int i = 0; i < min(2, static_cast<int>(countVector.size())); ++i) {
+        const string& bookName = countVector[i].first;
+        Book* book = bookManager.findBook(bookName);
+        
+        if (book) {
+            TopBook topBook;
+            topBook.bookName = bookName;
+            topBook.author = book->author;
+            topBook.borrowCount = countVector[i].second;
+            topBooks.push_back(topBook);
+        }
+    }
+    
+    return topBooks;
+}

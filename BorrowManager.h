@@ -45,4 +45,12 @@ public:
     
     // 初始化默认用户
     void initializeDefaultUser();
+    
+    // 获取30天内借阅次数Top2的图书
+    struct TopBook {
+        std::string bookName;
+        std::string author;
+        int borrowCount;
+    };
+    std::vector<TopBook> getTop2BorrowedBooks() const;
 };

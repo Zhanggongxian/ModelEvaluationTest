@@ -61,17 +61,18 @@ void showMainMenu() {
 }
 
 void showAdminMenu() {
-    cout << "\n===================================" << endl;
+    cout << "\n====================================" << endl;
     cout << "        管理员功能菜单              " << endl;
-    cout << "===================================" << endl;
+    cout << "====================================" << endl;
     cout << "1. 查看所有图书" << endl;
     cout << "2. 新增图书" << endl;
     cout << "3. 删除图书" << endl;
     cout << "4. 修改图书信息" << endl;
     cout << "5. 查询图书(支持模糊匹配)" << endl;
-    cout << "6. 返回主菜单" << endl;
-    cout << "===================================" << endl;
-    cout << "请选择操作(1-6): ";
+    cout << "6. 借阅统计(30天Top2)" << endl;
+    cout << "7. 返回主菜单" << endl;
+    cout << "====================================" << endl;
+    cout << "请选择操作(1-7): ";
 }
 
 void showUserMenu() {
@@ -231,12 +232,33 @@ int main() {
                                     break;
                                     
                                 case 6:
+                                    {
+                                        cout << "\n=== 30天内借阅次数Top2 ===" << endl;
+                                        vector<BorrowManager::TopBook> topBooks = borrowManager.getTop2BorrowedBooks();
+                                        
+                                        if (topBooks.empty()) {
+                                            cout << "最近30天内暂无借阅记录！" << endl;
+                                        } else {
+                                            cout << "\n排名 | 图书名称 | 作者 | 借阅次数" << endl;
+                                            cout << "-----------------------------------" << endl;
+                                            for (size_t i = 0; i < topBooks.size(); ++i) {
+                                                cout << i + 1 << " | " 
+                                                      << topBooks[i].bookName << " | " 
+                                                      << topBooks[i].author << " | " 
+                                                      << topBooks[i].borrowCount << endl;
+                                            }
+                                            cout << "===================================" << endl;
+                                        }
+                                    }
+                                    break;
+                                    
+                                case 7:
                                     isAdminLoggedIn = false;
                                     cout << "已退出管理员登录！" << endl;
                                     break;
                                     
                                 default:
-                                    cout << "\n无效的选择！请输入1-6之间的数字。" << endl;
+                                    cout << "\n无效的选择！请输入1-7之间的数字。" << endl;
                                     break;
                             }
                             
@@ -303,10 +325,40 @@ int main() {
                                     break;
                                     
                                 case 3:
-                                    cout << "\n=== 借阅图书 ===" << endl;
-                                    cout << "请输入要借阅的图书名称: ";
-                                    getline(cin, bookName);
-                                    borrowManager.borrowBook(bookName);
+                                    {
+                                        cout << "\n=== 借阅图书 ===" << endl;
+                                        
+                                        // 检查未归还图书数量
+                                        int unreturnedCount = borrowManager.getCurrentUser()->getUnreturnedBookCount();
+                                        if (unreturnedCount >= 2) {
+                                            cout << "您已经借阅了 " << unreturnedCount << " 本书，最多只能借阅2本！" << endl;
+                                            cout << "请先归还部分图书后再借阅新的图书。" << endl;
+                                            break;
+                                        }
+                                        
+                                        // 推荐30天内Top2图书
+                                        if (unreturnedCount < 2) {
+                                            vector<BorrowManager::TopBook> topBooks = borrowManager.getTop2BorrowedBooks();
+                                            if (!topBooks.empty()) {
+                                                cout << "\n📚  热门推荐！最近30天最受欢迎的图书Top2 📚" << endl;
+                                                cout << "---------------------------------------------" << endl;
+                                                for (size_t i = 0; i < topBooks.size(); ++i) {
+                                                    cout << i + 1 << ". 《" << topBooks[i].bookName << "》" << endl;
+                                                    cout << "   作者：" << topBooks[i].author << endl;
+                                                    cout << "   借阅次数：" << topBooks[i].borrowCount << "次" << endl;
+                                                    cout << "---------------------------------------------" << endl;
+                                                }
+                                                cout << "🌟  这些图书非常受欢迎，值得一读！🌟" << endl;
+                                                cout << "\n按回车键继续借阅流程...";
+                                                cin.get();
+                                            }
+                                        }
+                                        
+                                        // 继续借阅流程
+                                        cout << "请输入要借阅的图书名称: ";
+                                        getline(cin, bookName);
+                                        borrowManager.borrowBook(bookName);
+                                    }
                                     break;
                                     
                                 case 4:
