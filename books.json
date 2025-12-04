@@ -2,7 +2,7 @@
     {
         "author": "刘慈欣",
         "name": "三体",
-        "stock": 48
+        "stock": 49
     },
     {
         "author": "余华",
@@ -58,5 +58,10 @@
         "author": "J.D. Salinger",
         "name": "The Catcher in the Rye",
         "stock": 18
+    },
+    {
+        "author": "测试",
+        "name": "测试",
+        "stock": 1000
     }
 ]

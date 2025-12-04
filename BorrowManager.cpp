@@ -5,6 +5,8 @@
 #include <ctime>
 #include <sstream>
 #include <iomanip>
+#include <map>
+#include <algorithm>
 
 // 声明strptime函数，避免编译错误
 time_t strptime(const char* s, const char* format, struct tm* tm);
@@ -238,7 +240,7 @@ void BorrowManager::viewBorrowRecords() const {
         cout << i + 1 << " | " 
              << record.bookName << " | " 
              << record.borrowDate << " | " 
-             << (record.isReturned ? record.returnDate : "-" ) << " | " 
+             << (record.isReturned ? record.returnDate : "-") << " | " 
              << status << " | " 
              << dueInfo << endl;
     }

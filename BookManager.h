@@ -10,6 +10,7 @@ private:
     
     void loadFromFile();
     int findBookIndex(const std::string& bookName);
+    void initializeDefaultBooks();
     
 public:
     BookManager();
@@ -21,6 +22,5 @@ public:
     Book* findBook(const std::string& bookName);
     std::vector<Book> searchBooks(const std::string& keyword);
     void showAllBooks();
-    void initializeDefaultBooks();
     void saveToFile();
 };

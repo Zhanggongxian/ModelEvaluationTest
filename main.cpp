@@ -169,22 +169,6 @@ int main() {
                                     bookManager.saveToFile(); // 自动保存
                                     break;
                                     
-                                case 3:
-                                    cout << "\n=== 删除图书 ===" << endl;
-                                    cout << "请输入要删除的图书名称: ";
-                                    getline(cin, bookName);
-                                    
-                                    // 检查图书是否存在
-                                    if (bookManager.findBook(bookName) == nullptr) {
-                                        cout << "错误：图书《" << bookName << "》不存在！" << endl;
-                                        break;
-                                    }
-                                    
-                                    if (bookManager.deleteBook(bookName)) {
-                                        bookManager.saveToFile(); // 自动保存
-                                    }
-                                    break;
-                                    
                                 case 4:
                                     cout << "\n=== 修改图书信息 ===" << endl;
                                     cout << "请输入要修改的图书名称: ";
