@@ -140,7 +140,7 @@ bool BorrowManager::borrowBook(const string& bookName) {
     }
     
     // 检查图书是否存在
-    Book* book = bookManager.findBook(bookName);
+    Book* book = bookManager.findBookByName(bookName);
     if (!book) {
         cout << "图书《" << bookName << "》不存在！" << endl;
         return false;
@@ -189,7 +189,7 @@ bool BorrowManager::returnBook(const string& bookName) {
     }
     
     // 增加库存
-    Book* book = bookManager.findBook(bookName);
+    Book* book = bookManager.findBookByName(bookName);
     if (book) {
         book->stock++;
     }
@@ -311,15 +311,15 @@ vector<BorrowManager::TopBook> BorrowManager::getTop2BorrowedBooks() const {
     vector<TopBook> topBooks;
     for (int i = 0; i < min(2, static_cast<int>(countVector.size())); ++i) {
         const string& bookName = countVector[i].first;
-        Book* book = bookManager.findBook(bookName);
-        
-        if (book) {
-            TopBook topBook;
-            topBook.bookName = bookName;
-            topBook.author = book->author;
-            topBook.borrowCount = countVector[i].second;
-            topBooks.push_back(topBook);
-        }
+        Book* book = bookManager.findBookByName(bookName);
+            
+            if (book) {
+                TopBook topBook;
+                topBook.bookName = bookName;
+                topBook.author = book->author;
+                topBook.borrowCount = countVector[i].second;
+                topBooks.push_back(topBook);
+            }
     }
     
     return topBooks;

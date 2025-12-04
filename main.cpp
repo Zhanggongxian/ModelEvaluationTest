@@ -149,68 +149,167 @@ int main() {
                                     break;
                                     
                                 case 2:
-                                    cout << "\n=== 新增图书 ===" << endl;
-                                    cout << "请输入图书名称: ";
-                                    getline(cin, bookName);
-                                    
-                                    // 检查图书是否已存在
-                                    if (bookManager.findBook(bookName) != nullptr) {
-                                        cout << "错误：图书《" << bookName << "》已存在！" << endl;
+                                    {
+                                        cout << "\n=== 新增图书 ===" << endl;
+                                        cout << "请输入图书名称: ";
+                                        getline(cin, bookName);
+                                        
+                                        cout << "请输入作者: ";
+                                        getline(cin, author);
+                                        
+                                        string isbn;
+                                        while (true) {
+                                            cout << "请输入ISBN(6位纯数字): ";
+                                            getline(cin, isbn);
+                                            
+                                            // 验证ISBN格式
+                                            bool valid = true;
+                                            if (isbn.length() != 6) {
+                                                valid = false;
+                                            } else {
+                                                for (char c : isbn) {
+                                                    if (!isdigit(c)) {
+                                                        valid = false;
+                                                        break;
+                                                    }
+                                                }
+                                            }
+                                            
+                                            if (!valid) {
+                                                cout << "ISBN格式错误！ISBN必须是6位纯数字。请重新输入。" << endl;
+                                            } else if (bookManager.findBookByISBN(isbn) != nullptr) {
+                                                cout << "ISBN " << isbn << " 已存在！请重新输入。" << endl;
+                                            } else {
+                                                break;
+                                            }
+                                        }
+                                        
+                                        // 读取库存数量（必须为非负整数）
+                                        stock = readPositiveInt("请输入库存数量: ");
+                                        
+                                        bookManager.addBook(bookName, author, isbn, stock);
+                                        bookManager.saveToFile(); // 自动保存
                                         break;
                                     }
-                                    
-                                    cout << "请输入作者: ";
-                                    getline(cin, author);
-                                    
-                                    // 读取库存数量（必须为非负整数）
-                                    stock = readPositiveInt("请输入库存数量: ");
-                                    
-                                    bookManager.addBook(bookName, author, stock);
-                                    bookManager.saveToFile(); // 自动保存
-                                    break;
                                     
                                 case 4:
-                                    cout << "\n=== 修改图书信息 ===" << endl;
-                                    cout << "请输入要修改的图书名称: ";
-                                    getline(cin, bookName);
-                                    
-                                    // 检查图书是否存在
-                                    if (bookManager.findBook(bookName) == nullptr) {
-                                        cout << "错误：图书《" << bookName << "》不存在！" << endl;
+                                    {
+                                        cout << "\n=== 修改图书信息 ===" << endl;
+                                        cout << "请输入要修改的图书名称: ";
+                                        getline(cin, bookName);
+                                        
+                                        // 检查图书是否存在
+                                        Book* book = bookManager.findBookByName(bookName);
+                                        if (book == nullptr) {
+                                            cout << "错误：图书《" << bookName << "》不存在！" << endl;
+                                            break;
+                                        }
+                                        
+                                        cout << "请输入新的作者: ";
+                                        getline(cin, author);
+                                        
+                                        string newISBN;
+                                        while (true) {
+                                            cout << "请输入新的ISBN(6位纯数字，当前ISBN: " << book->isbn << "): ";
+                                            getline(cin, newISBN);
+                                            
+                                            // 验证ISBN格式
+                                            bool valid = true;
+                                            if (newISBN.length() != 6) {
+                                                valid = false;
+                                            } else {
+                                                for (char c : newISBN) {
+                                                    if (!isdigit(c)) {
+                                                        valid = false;
+                                                        break;
+                                                    }
+                                                }
+                                            }
+                                            
+                                            if (!valid) {
+                                                cout << "ISBN格式错误！ISBN必须是6位纯数字。请重新输入。" << endl;
+                                            } else {
+                                                Book* existingBook = bookManager.findBookByISBN(newISBN);
+                                                if (existingBook != nullptr && existingBook != book) {
+                                                    cout << "ISBN " << newISBN << " 已存在！请重新输入。" << endl;
+                                                } else {
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                        
+                                        // 读取库存数量（必须为非负整数）
+                                        stock = readPositiveInt("请输入新的库存数量: ");
+                                        
+                                        if (bookManager.updateBook(bookName, author, newISBN, stock)) {
+                                            bookManager.saveToFile(); // 自动保存
+                                        }
                                         break;
                                     }
-                                    
-                                    cout << "请输入新的作者: ";
-                                    getline(cin, author);
-                                    
-                                    // 读取库存数量（必须为非负整数）
-                                    stock = readPositiveInt("请输入新的库存数量: ");
-                                    
-                                    if (bookManager.updateBook(bookName, author, stock)) {
-                                        bookManager.saveToFile(); // 自动保存
-                                    }
-                                    break;
                                     
                                 case 5:
                                     {
                                         cout << "\n=== 查询图书 ===" << endl;
-                                        cout << "请输入查询关键词: ";
-                                        getline(cin, bookName);
+                                        cout << "请选择查询方式: " << endl;
+                                        cout << "1. 按书名/作者模糊查询" << endl;
+                                        cout << "2. 按ISBN精确查询" << endl;
+                                        cout << "请选择(1-2): ";
                                         
-                                        vector<Book> results = bookManager.searchBooks(bookName);
+                                        int searchChoice;
+                                        while (!(cin >> searchChoice) || searchChoice < 1 || searchChoice > 2) {
+                                            cin.clear();
+                                            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                                            cout << "输入无效！请输入1或2: ";
+                                        }
+                                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                                        
+                                        vector<Book> results;
+                                        if (searchChoice == 1) {
+                                            cout << "请输入查询关键词: ";
+                                            getline(cin, bookName);
+                                            results = bookManager.searchBooks(bookName);
+                                        } else {
+                                            string isbn;
+                                            while (true) {
+                                                cout << "请输入ISBN(6位纯数字): ";
+                                                getline(cin, isbn);
+                                                
+                                                // 验证ISBN格式
+                                                bool valid = true;
+                                                if (isbn.length() != 6) {
+                                                    valid = false;
+                                                } else {
+                                                    for (char c : isbn) {
+                                                        if (!isdigit(c)) {
+                                                            valid = false;
+                                                            break;
+                                                        }
+                                                    }
+                                                }
+                                                
+                                                if (!valid) {
+                                                    cout << "ISBN格式错误！ISBN必须是6位纯数字。请重新输入。" << endl;
+                                                } else {
+                                                    results = bookManager.searchBooksByISBN(isbn);
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                        
                                         if (results.empty()) {
-                                            cout << "未找到包含关键词\"" << bookName << "\"的图书！" << endl;
+                                            cout << "未找到符合条件的图书！" << endl;
                                         } else {
                                             cout << "\n=== 查询结果 ===" << endl;
-                                            cout << "编号 | 图书名称 | 作者 | 库存" << endl;
-                                            cout << "-------------------------------" << endl;
+                                            cout << "编号 | 图书名称 | 作者 | ISBN | 库存" << endl;
+                                            cout << "---------------------------------------" << endl;
                                             for (size_t i = 0; i < results.size(); ++i) {
                                                 cout << i + 1 << " | " 
                                                       << results[i].name << " | " 
                                                       << results[i].author << " | " 
+                                                      << results[i].isbn << " | " 
                                                       << results[i].stock << endl;
                                             }
-                                            cout << "===============================" << endl;
+                                            cout << "=======================================" << endl;
                                         }
                                     }
                                     break;
@@ -287,23 +386,66 @@ int main() {
                                 case 2:
                                     {
                                         cout << "\n=== 查询图书 ===" << endl;
-                                        cout << "请输入查询关键词: ";
-                                        getline(cin, bookName);
+                                        cout << "请选择查询方式: " << endl;
+                                        cout << "1. 按书名/作者模糊查询" << endl;
+                                        cout << "2. 按ISBN精确查询" << endl;
+                                        cout << "请选择(1-2): ";
                                         
-                                        vector<Book> results = bookManager.searchBooks(bookName);
+                                        int searchChoice;
+                                        while (!(cin >> searchChoice) || searchChoice < 1 || searchChoice > 2) {
+                                            cin.clear();
+                                            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                                            cout << "输入无效！请输入1或2: ";
+                                        }
+                                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                                        
+                                        vector<Book> results;
+                                        if (searchChoice == 1) {
+                                            cout << "请输入查询关键词: ";
+                                            getline(cin, bookName);
+                                            results = bookManager.searchBooks(bookName);
+                                        } else {
+                                            string isbn;
+                                            while (true) {
+                                                cout << "请输入ISBN(6位纯数字): ";
+                                                getline(cin, isbn);
+                                                
+                                                // 验证ISBN格式
+                                                bool valid = true;
+                                                if (isbn.length() != 6) {
+                                                    valid = false;
+                                                } else {
+                                                    for (char c : isbn) {
+                                                        if (!isdigit(c)) {
+                                                            valid = false;
+                                                            break;
+                                                        }
+                                                    }
+                                                }
+                                                
+                                                if (!valid) {
+                                                    cout << "ISBN格式错误！ISBN必须是6位纯数字。请重新输入。" << endl;
+                                                } else {
+                                                    results = bookManager.searchBooksByISBN(isbn);
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                        
                                         if (results.empty()) {
-                                            cout << "未找到包含关键词\"" << bookName << "\"的图书！" << endl;
+                                            cout << "未找到符合条件的图书！" << endl;
                                         } else {
                                             cout << "\n=== 查询结果 ===" << endl;
-                                            cout << "编号 | 图书名称 | 作者 | 库存" << endl;
-                                            cout << "-------------------------------" << endl;
+                                            cout << "编号 | 图书名称 | 作者 | ISBN | 库存" << endl;
+                                            cout << "---------------------------------------" << endl;
                                             for (size_t i = 0; i < results.size(); ++i) {
                                                 cout << i + 1 << " | " 
                                                       << results[i].name << " | " 
                                                       << results[i].author << " | " 
+                                                      << results[i].isbn << " | " 
                                                       << results[i].stock << endl;
                                             }
-                                            cout << "===============================" << endl;
+                                            cout << "=======================================" << endl;
                                         }
                                     }
                                     break;
