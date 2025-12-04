@@ -15,6 +15,29 @@ bool LibrarySystem::validateIntegerInput(int& input) {
     return true;
 }
 
+// 验证ISBN格式是否正确（6位纯数字）
+bool LibrarySystem::validateISBNFormat(const std::string& isbn) {
+    if (isbn.length() != 6) {
+        return false;
+    }
+    for (char c : isbn) {
+        if (!isdigit(c)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// 检查ISBN是否已存在
+bool LibrarySystem::isISBNExists(const std::string& isbn) {
+    for (const auto& book : books) {
+        if (book.isbn == isbn) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // 从文件加载图书数据
 void LibrarySystem::loadBooks() {
     ifstream file(BOOKS_FILE);
@@ -75,6 +98,19 @@ void LibrarySystem::loadBooks() {
         author = content.substr(start, pos - start);
         pos++;
 
+        // 解析ISBN字段
+        string isbn = "";
+        size_t isbnPos = content.find("\"isbn\":", pos);
+        if (isbnPos != string::npos) {
+            pos = isbnPos + 7; // 跳过"isbn":
+            while (pos < content.size() && content[pos] != '"') pos++;
+            if (pos < content.size()) pos++;
+            start = pos;
+            while (pos < content.size() && content[pos] != '"') pos++;
+            isbn = content.substr(start, pos - start);
+            pos++;
+        }
+
         // 解析stock字段
         size_t stockPos = content.find("\"stock\":", pos);
         if (stockPos == string::npos) break;
@@ -99,7 +135,7 @@ void LibrarySystem::loadBooks() {
             }
         }
 
-        books.emplace_back(name, author, stock);
+        books.emplace_back(name, author, isbn, stock);
         books.back().borrowedCount = borrowedCount;
 
         // 查找下一个}
@@ -128,6 +164,7 @@ void LibrarySystem::saveBooks() {
         file << "  {" << endl;
         file << "    \"name\": \"" << book.name << "\"," << endl;
         file << "    \"author\": \"" << book.author << "\"," << endl;
+        file << "    \"isbn\": \"" << book.isbn << "\"," << endl;
         file << "    \"stock\": " << book.stock << "," << endl;
         file << "    \"borrowedCount\": " << book.borrowedCount << endl;
         file << "  }";
@@ -343,28 +380,28 @@ void LibrarySystem::saveUsers() {
 // 创建默认中英文图书
 void LibrarySystem::createDefaultBooks() {
     // 中文经典书籍
-    books.emplace_back("西游记", "吴承恩", 10);
-    books.emplace_back("红楼梦", "曹雪芹", 8);
-    books.emplace_back("三国演义", "罗贯中", 15);
-    books.emplace_back("水浒传", "施耐庵", 12);
-    books.emplace_back("儒林外史", "吴敬梓", 5);
-    books.emplace_back("聊斋志异", "蒲松龄", 7);
-    books.emplace_back("论语", "孔子及其弟子", 20);
-    books.emplace_back("道德经", "老子", 18);
-    books.emplace_back("唐诗三百首", "蘅塘退士", 12);
-    books.emplace_back("宋词选", "胡云翼", 10);
+    books.emplace_back("西游记", "吴承恩", "100001", 10);
+    books.emplace_back("红楼梦", "曹雪芹", "100002", 8);
+    books.emplace_back("三国演义", "罗贯中", "100003", 15);
+    books.emplace_back("水浒传", "施耐庵", "100004", 12);
+    books.emplace_back("儒林外史", "吴敬梓", "100005", 5);
+    books.emplace_back("聊斋志异", "蒲松龄", "100006", 7);
+    books.emplace_back("论语", "孔子及其弟子", "100007", 20);
+    books.emplace_back("道德经", "老子", "100008", 18);
+    books.emplace_back("唐诗三百首", "蘅塘退士", "100009", 12);
+    books.emplace_back("宋词选", "胡云翼", "100010", 10);
     
     // 英文经典书籍
-    books.emplace_back("Pride and Prejudice", "Jane Austen", 15);
-    books.emplace_back("To Kill a Mockingbird", "Harper Lee", 12);
-    books.emplace_back("1984", "George Orwell", 18);
-    books.emplace_back("The Great Gatsby", "F. Scott Fitzgerald", 10);
-    books.emplace_back("The Catcher in the Rye", "J.D. Salinger", 14);
-    books.emplace_back("Harry Potter and the Philosopher's Stone", "J.K. Rowling", 25);
-    books.emplace_back("The Lord of the Rings", "J.R.R. Tolkien", 18);
-    books.emplace_back("The Hobbit", "J.R.R. Tolkien", 15);
-    books.emplace_back("Wuthering Heights", "Emily Brontë", 12);
-    books.emplace_back("Jane Eyre", "Charlotte Brontë", 14);
+    books.emplace_back("Pride and Prejudice", "Jane Austen", "200001", 15);
+    books.emplace_back("To Kill a Mockingbird", "Harper Lee", "200002", 12);
+    books.emplace_back("1984", "George Orwell", "200003", 18);
+    books.emplace_back("The Great Gatsby", "F. Scott Fitzgerald", "200004", 10);
+    books.emplace_back("The Catcher in the Rye", "J.D. Salinger", "200005", 14);
+    books.emplace_back("Harry Potter and the Philosopher's Stone", "J.K. Rowling", "200006", 25);
+    books.emplace_back("The Lord of the Rings", "J.R.R. Tolkien", "200007", 18);
+    books.emplace_back("The Hobbit", "J.R.R. Tolkien", "200008", 15);
+    books.emplace_back("Wuthering Heights", "Emily Brontë", "200009", 12);
+    books.emplace_back("Jane Eyre", "Charlotte Brontë", "200010", 14);
     
     saveBooks();
 }
@@ -485,31 +522,35 @@ void LibrarySystem::addBook() {
         return;
     }
 
-    string name, author;
+    string name, author, isbn;
     int stock;
 
     cout << "请输入图书名称: ";
     cin.ignore();
     getline(cin, name);
 
-    // 检查书名是否唯一
-    auto it = find_if(books.begin(), books.end(), [&name](const Book& book) {
-        return book.name == name;
-    });
-
-    if (it != books.end()) {
-        cout << "错误：已存在同名图书！" << endl;
-        return;
-    }
-
     cout << "请输入作者: ";
     getline(cin, author);
+
+    // 输入并验证ISBN
+    while (true) {
+        cout << "请输入ISBN编号（6位纯数字）: ";
+        cin >> isbn;
+        if (!validateISBNFormat(isbn)) {
+            cout << "错误：ISBN必须是6位纯数字，请重新输入！" << endl;
+        } else if (isISBNExists(isbn)) {
+            cout << "错误：该ISBN已存在，请重新输入！" << endl;
+        } else {
+            break;
+        }
+    }
+
     cout << "请输入库存数量: ";
     while (!(cin >> stock) || !validateIntegerInput(stock) || stock < 0) {
         cout << "错误：库存数量必须为非负整数，请重新输入: ";
     }
 
-    books.emplace_back(name, author, stock);
+    books.emplace_back(name, author, isbn, stock);
     saveBooks();
     cout << "图书添加成功！" << endl;
 }
@@ -521,13 +562,18 @@ void LibrarySystem::deleteBook() {
         return;
     }
 
-    string name;
-    cout << "请输入要删除的图书名称: ";
+    string isbn;
+    cout << "请输入要删除的图书ISBN编号（6位纯数字）: ";
     cin.ignore();
-    getline(cin, name);
+    getline(cin, isbn);
 
-    auto it = find_if(books.begin(), books.end(), [&name](const Book& book) {
-        return book.name == name;
+    if (!validateISBNFormat(isbn)) {
+        cout << "错误：ISBN必须是6位纯数字！" << endl;
+        return;
+    }
+
+    auto it = find_if(books.begin(), books.end(), [&isbn](const Book& book) {
+        return book.isbn == isbn;
     });
 
     if (it != books.end()) {
@@ -562,25 +608,15 @@ void LibrarySystem::updateBook() {
     });
 
     if (it != books.end()) {
-        string newName, newAuthor;
+        string newName, newAuthor, newISBN;
         int newStock;
 
         cout << "当前图书信息: ";
-        cout << "名称: " << it->name << ", 作者: " << it->author << ", 库存: " << it->stock << endl;
+        cout << "名称: " << it->name << ", 作者: " << it->author << ", ISBN: " << it->isbn << ", 库存: " << it->stock << endl;
 
         cout << "请输入新的图书名称(回车跳过): ";
         getline(cin, newName);
         if (!newName.empty()) {
-            // 检查新书名是否唯一（排除当前图书）
-            auto nameIt = find_if(books.begin(), books.end(), [&newName, &it](const Book& book) {
-                return book.name == newName && &book != &(*it);
-            });
-
-            if (nameIt != books.end()) {
-                cout << "错误：已存在同名图书！" << endl;
-                return;
-            }
-
             it->name = newName;
         }
 
@@ -588,6 +624,25 @@ void LibrarySystem::updateBook() {
         getline(cin, newAuthor);
         if (!newAuthor.empty()) {
             it->author = newAuthor;
+        }
+
+        // 输入并验证新的ISBN
+        cout << "请输入新的ISBN编号（6位纯数字，回车跳过）: ";
+        getline(cin, newISBN);
+        if (!newISBN.empty()) {
+            if (!validateISBNFormat(newISBN)) {
+                cout << "错误：ISBN必须是6位纯数字，修改失败！" << endl;
+                return;
+            }
+            // 检查新ISBN是否已存在（排除当前图书）
+            auto isbnIt = find_if(books.begin(), books.end(), [&newISBN, &it](const Book& book) {
+                return book.isbn == newISBN && &book != &(*it);
+            });
+            if (isbnIt != books.end()) {
+                cout << "错误：该ISBN已存在，修改失败！" << endl;
+                return;
+            }
+            it->isbn = newISBN;
         }
 
         cout << "请输入新的库存数量(-1跳过): ";
@@ -612,17 +667,49 @@ void LibrarySystem::searchBook() {
         return;
     }
 
-    string keyword;
-    cout << "请输入要查询的关键词（书名或作者）: ";
-    cin.ignore();
-    getline(cin, keyword);
+    int searchType;
+    cout << "请选择查询类型: " << endl;
+    cout << "1. 书名/作者模糊查询" << endl;
+    cout << "2. ISBN精确查询" << endl;
+    cout << "请输入选项 (1-2): ";
+    while (!(cin >> searchType) || searchType < 1 || searchType > 2) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "错误：请输入有效的选项 (1-2): ";
+    }
 
     bool found = false;
-    for (const auto& book : books) {
-        // 模糊查询：书名或作者包含关键词
-        if (book.name.find(keyword) != string::npos || book.author.find(keyword) != string::npos) {
-            cout << "找到图书: 名称: " << book.name << ", 作者: " << book.author << ", 库存: " << book.stock << endl;
-            found = true;
+    if (searchType == 1) {
+        string keyword;
+        cout << "请输入要查询的关键词（书名或作者）: ";
+        cin.ignore();
+        getline(cin, keyword);
+
+        for (const auto& book : books) {
+            // 模糊查询：书名或作者包含关键词
+            if (book.name.find(keyword) != string::npos || book.author.find(keyword) != string::npos) {
+                cout << "找到图书: 名称: " << book.name << ", 作者: " << book.author << ", ISBN: " << book.isbn << ", 库存: " << book.stock << endl;
+                found = true;
+            }
+        }
+    } else if (searchType == 2) {
+        string isbn;
+        cout << "请输入要查询的ISBN编号（6位纯数字）: ";
+        cin.ignore();
+        getline(cin, isbn);
+
+        if (!validateISBNFormat(isbn)) {
+            cout << "错误：ISBN必须是6位纯数字！" << endl;
+            return;
+        }
+
+        for (const auto& book : books) {
+            // 精确查询：ISBN完全匹配
+            if (book.isbn == isbn) {
+                cout << "找到图书: 名称: " << book.name << ", 作者: " << book.author << ", ISBN: " << book.isbn << ", 库存: " << book.stock << endl;
+                found = true;
+                break; // ISBN唯一，找到后可退出循环
+            }
         }
     }
 
@@ -645,7 +732,7 @@ void LibrarySystem::showAllBooks() {
 
     cout << "图书列表: " << endl;
     for (const auto& book : books) {
-        cout << "名称: " << book.name << ", 作者: " << book.author << ", 库存: " << book.stock << endl;
+        cout << "名称: " << book.name << ", 作者: " << book.author << ", ISBN: " << book.isbn << ", 库存: " << book.stock << endl;
     }
 }
 
@@ -689,13 +776,18 @@ void LibrarySystem::borrowBook() {
         cout << "-----------------------------------" << endl;
     }
 
-    string name;
-    cout << "请输入要借阅的图书名称: ";
+    string isbn;
+    cout << "请输入要借阅的图书ISBN编号（6位纯数字）: ";
     cin.ignore();
-    getline(cin, name);
+    getline(cin, isbn);
 
-    auto it = find_if(books.begin(), books.end(), [&name](const Book& book) {
-        return book.name == name;
+    if (!validateISBNFormat(isbn)) {
+        cout << "错误：ISBN必须是6位纯数字！" << endl;
+        return;
+    }
+
+    auto it = find_if(books.begin(), books.end(), [&isbn](const Book& book) {
+        return book.isbn == isbn;
     });
 
     if (it != books.end()) {
@@ -765,6 +857,7 @@ void LibrarySystem::returnBook() {
     }
 
     string name = currentUser->borrowedBooks[index].bookName;
+    // 先根据书名查找图书（因为借阅记录中存储的是书名）
     auto it = find_if(books.begin(), books.end(), [&name](const Book& book) {
         return book.name == name;
     });

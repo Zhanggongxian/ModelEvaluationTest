@@ -22,6 +22,12 @@ private:
     // 验证用户输入是否为整数
     bool validateIntegerInput(int& input);
 
+    // 验证ISBN格式是否正确（6位纯数字）
+    bool validateISBNFormat(const std::string& isbn);
+
+    // 检查ISBN是否已存在
+    bool isISBNExists(const std::string& isbn);
+
     // 从文件加载图书数据
     void loadBooks();
 
