@@ -9,6 +9,7 @@ struct Book {
     std::string author;
     int stock;
     std::string isbn;
+    std::string category; // 图书分类
 };
 
 #endif // BOOK_H

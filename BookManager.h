@@ -13,8 +13,10 @@ class BookManager {
 private:
     std::vector<Book> books;
     std::vector<User> users;
+    std::vector<std::string> categories; // 图书分类列表
     const std::string BOOKS_FILE = "books.json";
     const std::string USERS_FILE = "users.json";
+    const std::string CATEGORIES_FILE = "categories.json";
     
     // 内部结构体用于借阅统计
     struct BorrowStats {
@@ -41,6 +43,12 @@ private:
     void saveBooks();
     void createDefaultBooks();
     
+    // 分类相关方法
+    void loadCategories();
+    void saveCategories();
+    void createDefaultCategories();
+    bool isCategoryExist(const std::string& category);
+    
     // 用户相关方法
     void loadUsers();
     void saveUsers();
@@ -66,6 +74,11 @@ private:
 public:
     BookManager();
     
+    // 分类管理方法
+    bool addCategory(const std::string& category);
+    bool updateCategory(const std::string& oldCategory, const std::string& newCategory);
+    std::vector<std::string> getAllCategories();
+    
     // 管理员端显示借阅统计
     void showBorrowStats();
     
@@ -81,10 +94,11 @@ public:
     // 用户登录
     bool login(std::string username, std::string password);
     
-    void addBook(std::string name, std::string author, int stock, std::string isbn);
+    void addBook(std::string name, std::string author, int stock, std::string isbn, std::string category);
     void deleteBook(std::string name);
-    void updateBook(std::string name, std::string newAuthor, int newStock, std::string newISBN);
+    void updateBook(std::string name, std::string newAuthor, int newStock, std::string newISBN, std::string newCategory);
     void searchBook(std::string keyword);
+    void searchBookByCategory(std::string category);
     void searchBookByISBN(std::string isbn);
     
     // 检查用户是否有逾期或即将到期的图书
