@@ -305,7 +305,7 @@ private:
                         // 解析borrowTime
                         size_t borrowTimePos = recordContent.find("\"borrowTime\":");
                         if (borrowTimePos != string::npos) {
-                            size_t numStart = borrowTimePos + 15;
+                            size_t numStart = borrowTimePos + 13;
                             while (numStart < recordContent.size() && !isdigit(recordContent[numStart])) numStart++;
                             size_t numEnd = numStart;
                             while (numEnd < recordContent.size() && isdigit(recordContent[numEnd])) numEnd++;
@@ -317,7 +317,7 @@ private:
                         // 解析returnTime
                         size_t returnTimePos = recordContent.find("\"returnTime\":");
                         if (returnTimePos != string::npos) {
-                            size_t numStart = returnTimePos + 15;
+                            size_t numStart = returnTimePos + 13;
                             while (numStart < recordContent.size() && !isdigit(recordContent[numStart])) numStart++;
                             size_t numEnd = numStart;
                             while (numEnd < recordContent.size() && isdigit(recordContent[numEnd])) numEnd++;
@@ -726,8 +726,28 @@ public:
         }
 
         if (borrowedCount >= 2) {
-            cout << "错误：您已经借阅了2本书，无法再借阅更多！" << endl;
+            cout << "错误：您最多只能借阅2本书，当前已借阅" << borrowedCount << "本，请先归还部分图书后再借阅！" << endl;
             return;
+        }
+
+        // 如果未归还的图书不到2本，推荐30天内借阅次数Top2的图书
+        if (borrowedCount < 2) {
+            cout << "\n📚 热门推荐：30天内最受欢迎的图书！" << endl;
+            cout << "-----------------------------------" << endl;
+            
+            vector<pair<Book, int>> top2 = getTop2BorrowedBooks();
+            
+            if (top2.empty()) {
+                cout << "   暂无热门图书推荐" << endl;
+            } else {
+                for (size_t i = 0; i < top2.size(); ++i) {
+                    const auto& book = top2[i].first;
+                    int count = top2[i].second;
+                    cout << "  " << i + 1 << ". 《" << book.name << "》 - " << book.author << " (" << count << "人借阅)" << endl;
+                    cout << "     🔥 大家都在看的好书，不容错过！" << endl;
+                }
+            }
+            cout << "-----------------------------------" << endl;
         }
 
         string name;
@@ -866,6 +886,80 @@ public:
             }
         }
     }
+
+    // 获取30天内借阅次数Top2的图书
+    vector<pair<Book, int>> getTop2BorrowedBooks() {
+        // 创建一个临时结构来存储图书和30天内的借阅次数
+        struct BookBorrowCount {
+            Book book;
+            int count;
+        };
+
+        vector<BookBorrowCount> bookCounts;
+        time_t now = time(nullptr);
+        const int SECONDS_PER_DAY = 24 * 60 * 60;
+        const int DAYS_TO_CHECK = 30;
+        time_t thirtyDaysAgo = now - (DAYS_TO_CHECK * SECONDS_PER_DAY);
+
+        // 遍历所有图书，计算30天内的借阅次数
+        for (const auto& book : books) {
+            int count = 0;
+            // 遍历所有用户的借阅记录
+            for (const auto& user : users) {
+                for (const auto& record : user.borrowedBooks) {
+                    if (record.bookName == book.name && record.borrowTime >= thirtyDaysAgo) {
+                        count++;
+                    }
+                }
+            }
+            if (count > 0) {
+                bookCounts.push_back({book, count});
+            }
+        }
+
+        // 按借阅次数降序排序
+        sort(bookCounts.begin(), bookCounts.end(), [](const BookBorrowCount& a, const BookBorrowCount& b) {
+            return a.count > b.count;
+        });
+
+        // 转换为pair格式并取前2名
+        vector<pair<Book, int>> top2;
+        for (size_t i = 0; i < bookCounts.size() && i < 2; ++i) {
+            top2.emplace_back(bookCounts[i].book, bookCounts[i].count);
+        }
+
+        return top2;
+    }
+
+    // 显示借阅统计（管理员功能）
+    void showBorrowStatistics() {
+        if (!currentUser || !currentUser->isAdmin) {
+            cout << "错误：只有管理员才能执行此操作！" << endl;
+            return;
+        }
+
+        cout << "\n=========================================" << endl;
+        cout << "          30天内图书借阅次数Top2          " << endl;
+        cout << "=========================================" << endl;
+
+        vector<pair<Book, int>> top2 = getTop2BorrowedBooks();
+
+        if (top2.empty()) {
+            cout << "   暂无借阅记录" << endl;
+        } else {
+            // 打印表格头
+            cout << "  排名 | 图书名称 | 作者 | 借阅次数" << endl;
+            cout << "  -----------------------------------" << endl;
+            
+            for (size_t i = 0; i < top2.size(); ++i) {
+                const auto& book = top2[i].first;
+                int count = top2[i].second;
+                cout << "  " << i + 1 << "  |  " << book.name << " |  " << book.author << " |  " << count << endl;
+            }
+        }
+
+        cout << "=========================================" << endl;
+    }
 };
 
 int main() {
@@ -878,119 +972,188 @@ int main() {
         cout << "=========================================" << endl;
         cout << "          图书管理系统 v2.0              " << endl;
         cout << "=========================================" << endl;
-        cout << "1. 用户登录" << endl;
-        cout << "2. 用户注册" << endl;
+        cout << "1. 管理员登录" << endl;
+        cout << "2. 借阅人登录" << endl;
+        cout << "3. 用户注册" << endl;
         cout << "0. 退出系统" << endl;
         cout << "=========================================" << endl;
-        cout << "请输入操作选项 (0-2): ";
+        cout << "请输入操作选项 (0-3): ";
         
         // 验证用户输入是否为整数
-        while (!(cin >> loginChoice) || loginChoice < 0 || loginChoice > 2) {
+        while (!(cin >> loginChoice) || loginChoice < 0 || loginChoice > 3) {
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "错误：请输入有效的选项 (0-2): ";
+            cout << "错误：请输入有效的选项 (0-3): ";
         }
 
         switch (loginChoice) {
             case 1:
+                // 管理员登录
+                cout << "\n--- 管理员登录 ---" << endl;
                 if (system.login()) {
-                    // 登录成功，进入主菜单
-                    bool loggedIn = true;
-                    while (loggedIn) {
-                        int choice;
-                        cout << "\n=========================================" << endl;
-                        cout << "                主菜单                   " << endl;
-                        cout << "=========================================" << endl;
-                        cout << "1. 查询图书" << endl;
-                        cout << "2. 显示所有图书" << endl;
-                        cout << "3. 借阅图书" << endl;
-                        cout << "4. 归还图书" << endl;
-                        cout << "5. 查看用户信息" << endl;
-                        cout << "6. 查询借阅信息" << endl;
-                        if (system.getCurrentUser()->isAdmin) {
-                            cout << "7. 新增图书" << endl;
-                            cout << "8. 删除图书" << endl;
-                            cout << "9. 修改图书信息" << endl;
-                        }
-                        cout << "0. 退出登录" << endl;
-                        cout << "=========================================" << endl;
-                        cout << "请输入操作选项: ";
-                        
-                        // 验证用户输入是否为整数
-                        while (!(cin >> choice) || choice < 0 || (system.getCurrentUser()->isAdmin && choice > 9) || (!system.getCurrentUser()->isAdmin && choice > 6)) {
-                            cin.clear();
-                            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                            cout << "错误：请输入有效的选项: ";
-                        }
+                    // 检查是否为管理员
+                    if (system.getCurrentUser()->isAdmin) {
+                        // 登录成功，进入管理员菜单
+                        bool loggedIn = true;
+                        while (loggedIn) {
+                            int choice;
+                            cout << "\n=========================================" << endl;
+                            cout << "                管理员菜单                " << endl;
+                            cout << "=========================================" << endl;
+                            cout << "1. 查询图书" << endl;
+                            cout << "2. 显示所有图书" << endl;
+                            cout << "3. 新增图书" << endl;
+                            cout << "4. 删除图书" << endl;
+                            cout << "5. 修改图书信息" << endl;
+                            cout << "6. 查看用户信息" << endl;
+                            cout << "7. 查询借阅信息" << endl;
+                            cout << "8. 借阅统计" << endl;
+                            cout << "0. 退出登录" << endl;
+                            cout << "=========================================" << endl;
+                            cout << "请输入操作选项: ";
+                            
+                            // 验证用户输入是否为整数
+                            while (!(cin >> choice) || choice < 0 || choice > 8) {
+                                cin.clear();
+                                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                                cout << "错误：请输入有效的选项: ";
+                            }
 
-                        switch (choice) {
-                            case 1:
-                                cout << "\n--- 查询图书 ---" << endl;
-                                system.searchBook();
-                                break;
-                            case 2:
-                                cout << "\n--- 显示所有图书 ---" << endl;
-                                system.showAllBooks();
-                                break;
-                            case 3:
-                                cout << "\n--- 借阅图书 ---" << endl;
-                                system.borrowBook();
-                                break;
-                            case 4:
-                                cout << "\n--- 归还图书 ---" << endl;
-                                system.returnBook();
-                                break;
-                            case 5:
-                                cout << "\n--- 查看用户信息 ---" << endl;
-                                system.showUserInfo();
-                                break;
-                            case 6:
-                                cout << "\n--- 查询借阅信息 ---" << endl;
-                                system.showUserInfo();
-                                break;
-                            case 7:
-                                if (system.getCurrentUser()->isAdmin) {
+                            switch (choice) {
+                                case 1:
+                                    cout << "\n--- 查询图书 ---" << endl;
+                                    system.searchBook();
+                                    break;
+                                case 2:
+                                    cout << "\n--- 显示所有图书 ---" << endl;
+                                    system.showAllBooks();
+                                    break;
+                                case 3:
                                     cout << "\n--- 新增图书 ---" << endl;
                                     system.addBook();
-                                } else {
-                                    cout << "\n错误：无效选项！" << endl;
-                                }
-                                break;
-                            case 8:
-                                if (system.getCurrentUser()->isAdmin) {
+                                    break;
+                                case 4:
                                     cout << "\n--- 删除图书 ---" << endl;
                                     system.deleteBook();
-                                } else {
-                                    cout << "\n错误：无效选项！" << endl;
-                                }
-                                break;
-                            case 9:
-                                if (system.getCurrentUser()->isAdmin) {
+                                    break;
+                                case 5:
                                     cout << "\n--- 修改图书信息 ---" << endl;
                                     system.updateBook();
-                                } else {
-                                    cout << "\n错误：无效选项！" << endl;
-                                }
-                                break;
-                            case 0:
-                                system.logout();
-                                cout << "\n退出登录..." << endl;
-                                loggedIn = false; // 退出登录，返回登录菜单
-                                break;
-                            default:
-                                cout << "\n错误：无效选项，请重新输入！" << endl;
+                                    break;
+                                case 6:
+                                    cout << "\n--- 查看用户信息 ---" << endl;
+                                    system.showUserInfo();
+                                    break;
+                                case 7:
+                                    cout << "\n--- 查询借阅信息 ---" << endl;
+                                    system.showUserInfo();
+                                    break;
+                                case 8:
+                                    cout << "\n--- 借阅统计 ---" << endl;
+                                    system.showBorrowStatistics();
+                                    break;
+                                case 0:
+                                    system.logout();
+                                    cout << "\n退出登录..." << endl;
+                                    loggedIn = false; // 退出登录，返回登录菜单
+                                    break;
+                                default:
+                                    cout << "\n错误：无效选项，请重新输入！" << endl;
+                            }
+                            
+                            // 如果不是退出操作，等待用户按任意键继续
+                            if (choice != 0) {
+                                cout << "\n按任意键继续..." << endl;
+                                cin.ignore();
+                                cin.get();
+                            }
                         }
-                        
-                        // 如果不是退出操作，等待用户按任意键继续
-                        if (choice != 0) {
-                            cout << "\n按任意键继续..." << endl;
-                            cin.ignore();
-                            cin.get();
-                        }
+                    } else {
+                        // 普通用户尝试管理员登录
+                        system.logout();
+                        cout << "\n错误：您不是管理员，无法登录管理员界面！" << endl;
                     }
                 }
                 break;
             case 2:
+                // 借阅人登录
+                cout << "\n--- 借阅人登录 ---" << endl;
+                if (system.login()) {
+                    // 检查是否为普通用户
+                    if (!system.getCurrentUser()->isAdmin) {
+                        // 登录成功，进入借阅人菜单
+                        bool loggedIn = true;
+                        while (loggedIn) {
+                            int choice;
+                            cout << "\n=========================================" << endl;
+                            cout << "                借阅人菜单                " << endl;
+                            cout << "=========================================" << endl;
+                            cout << "1. 查询图书" << endl;
+                            cout << "2. 显示所有图书" << endl;
+                            cout << "3. 借阅图书" << endl;
+                            cout << "4. 归还图书" << endl;
+                            cout << "5. 查看用户信息" << endl;
+                            cout << "6. 查询借阅信息" << endl;
+                            cout << "0. 退出登录" << endl;
+                            cout << "=========================================" << endl;
+                            cout << "请输入操作选项: ";
+                            
+                            // 验证用户输入是否为整数
+                            while (!(cin >> choice) || choice < 0 || choice > 6) {
+                                cin.clear();
+                                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                                cout << "错误：请输入有效的选项: ";
+                            }
+
+                            switch (choice) {
+                                case 1:
+                                    cout << "\n--- 查询图书 ---" << endl;
+                                    system.searchBook();
+                                    break;
+                                case 2:
+                                    cout << "\n--- 显示所有图书 ---" << endl;
+                                    system.showAllBooks();
+                                    break;
+                                case 3:
+                                    cout << "\n--- 借阅图书 ---" << endl;
+                                    system.borrowBook();
+                                    break;
+                                case 4:
+                                    cout << "\n--- 归还图书 ---" << endl;
+                                    system.returnBook();
+                                    break;
+                                case 5:
+                                    cout << "\n--- 查看用户信息 ---" << endl;
+                                    system.showUserInfo();
+                                    break;
+                                case 6:
+                                    cout << "\n--- 查询借阅信息 ---" << endl;
+                                    system.showUserInfo();
+                                    break;
+                                case 0:
+                                    system.logout();
+                                    cout << "\n退出登录..." << endl;
+                                    loggedIn = false; // 退出登录，返回登录菜单
+                                    break;
+                                default:
+                                    cout << "\n错误：无效选项，请重新输入！" << endl;
+                            }
+                            
+                            // 如果不是退出操作，等待用户按任意键继续
+                            if (choice != 0) {
+                                cout << "\n按任意键继续..." << endl;
+                                cin.ignore();
+                                cin.get();
+                            }
+                        }
+                    } else {
+                        // 管理员尝试借阅人登录
+                        system.logout();
+                        cout << "\n错误：您是管理员，请使用管理员登录！" << endl;
+                    }
+                }
+                break;
+            case 3:
                 system.registerUser();
                 break;
             case 0:

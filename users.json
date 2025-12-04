@@ -11,6 +11,24 @@
     "password": "user",
     "isAdmin": false,
     "borrowedBooks": [
+      {
+        "bookName": "三国演义",
+        "borrowTime": 764816510,
+        "returnTime": 0,
+        "isReturned": false
+      },
+      {
+        "bookName": "论语",
+        "borrowTime": 764816529,
+        "returnTime": 764816540,
+        "isReturned": true
+      },
+      {
+        "bookName": "红楼梦",
+        "borrowTime": 764816555,
+        "returnTime": 0,
+        "isReturned": false
+      }
     ]
   },
   {
@@ -20,7 +38,31 @@
     "borrowedBooks": [
       {
         "bookName": "西游记",
-        "borrowTime": 1764773525,
+        "borrowTime": 64773525,
+        "returnTime": 764816458,
+        "isReturned": true
+      },
+      {
+        "bookName": "西游记",
+        "borrowTime": 764816465,
+        "returnTime": 1764817151,
+        "isReturned": true
+      },
+      {
+        "bookName": "红楼梦",
+        "borrowTime": 764816484,
+        "returnTime": 1764817532,
+        "isReturned": true
+      },
+      {
+        "bookName": "西游记",
+        "borrowTime": 1764817158,
+        "returnTime": 1764817479,
+        "isReturned": true
+      },
+      {
+        "bookName": "红楼梦",
+        "borrowTime": 1764817496,
         "returnTime": 0,
         "isReturned": false
       }
