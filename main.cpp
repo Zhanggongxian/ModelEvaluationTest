@@ -130,28 +130,30 @@ int main() {
             cout << "=== 管理员功能菜单 ===" << endl;
             cout << "1. 新增图书 - 添加一本新的图书到系统" << endl;
             cout << "2. 删除图书 - 从系统中删除指定的图书" << endl;
-            cout << "3. 修改图书信息 - 更新图书的作者或库存信息" << endl;
-            cout << "4. 查询图书 - 根据书名模糊查找图书" << endl;
-            cout << "5. 显示所有图书 - 列出系统中所有的图书" << endl;
-            cout << "6. 借阅统计 - 查看近30天图书借阅次数 Top2" << endl;
-            cout << "7. 退出登录 - 返回到登录选择界面" << endl;
-            cout << "8. 退出系统 - 关闭图书管理系统" << endl;
+            cout << "3. 修改图书信息 - 更新图书的作者、库存或ISBN信息" << endl;
+            cout << "4. 查询图书 - 根据书名或作者名模糊查找图书" << endl;
+            cout << "5. ISBN查询 - 根据6位ISBN编号精确查找图书" << endl;
+            cout << "6. 显示所有图书 - 列出系统中所有的图书" << endl;
+            cout << "7. 借阅统计 - 查看近30天图书借阅次数 Top2" << endl;
+            cout << "8. 退出登录 - 返回到登录选择界面" << endl;
+            cout << "9. 退出系统 - 关闭图书管理系统" << endl;
         } else {
             cout << "=== 借阅人功能菜单 ===" << endl;
             cout << "1. 查询图书 - 支持书名或作者名模糊查找" << endl;
-            cout << "2. 显示所有图书 - 列出系统中所有的图书" << endl;
-            cout << "3. 借阅图书 - 借阅一本图书（最多同时借阅2本）" << endl;
-            cout << "4. 归还图书 - 归还已借阅的图书" << endl;
-            cout << "5. 查询借阅信息 - 查看个人借阅记录" << endl;
-            cout << "6. 退出登录 - 返回到登录选择界面" << endl;
-            cout << "7. 退出系统 - 关闭图书管理系统" << endl;
+            cout << "2. ISBN查询 - 根据6位ISBN编号精确查找图书" << endl;
+            cout << "3. 显示所有图书 - 列出系统中所有的图书" << endl;
+            cout << "4. 借阅图书 - 借阅一本图书（最多同时借阅2本）" << endl;
+            cout << "5. 归还图书 - 归还已借阅的图书" << endl;
+            cout << "6. 查询借阅信息 - 查看个人借阅记录" << endl;
+            cout << "7. 退出登录 - 返回到登录选择界面" << endl;
+            cout << "8. 退出系统 - 关闭图书管理系统" << endl;
         }
         cout << string(60, '-') << endl;
         
         if (isAdmin) {
-            mainChoice = readIntegerInput("请选择功能(1-8)：");
+            mainChoice = readIntegerInput("请选择功能(1-9)：");
         } else {
-            mainChoice = readIntegerInput("请选择功能(1-7)：");
+            mainChoice = readIntegerInput("请选择功能(1-8)：");
         }
         
         cin.ignore(); // 忽略换行符
@@ -160,7 +162,7 @@ int main() {
             // 管理员功能
             switch (mainChoice) {
                 case 1: {
-                    string name, author;
+                    string name, author, isbn;
                     int stock;
                     cout << "\n=== 新增图书 ===" << endl;
                     cout << "请输入图书名称：";
@@ -168,7 +170,34 @@ int main() {
                     cout << "请输入作者名称：";
                     getline(cin, author);
                     stock = readIntegerInput("请输入库存数量：");
-                    manager.addBook(name, author, stock);
+                    
+                    // 输入并验证ISBN
+                    while (true) {
+                        cout << "请输入6位纯数字ISBN编号：";
+                        cin >> isbn;
+                        cin.ignore(); // 忽略换行符
+                        
+                        // 验证ISBN格式
+                        bool isValid = true;
+                        if (isbn.size() != 6) {
+                            isValid = false;
+                        } else {
+                            for (char c : isbn) {
+                                if (!isdigit(c)) {
+                                    isValid = false;
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        if (isValid) {
+                            break; // ISBN格式正确，退出循环
+                        } else {
+                            cout << "错误：ISBN格式不正确！请输入6位纯数字。" << endl;
+                        }
+                    }
+                    
+                    manager.addBook(name, author, stock, isbn);
                     break;
                 }
                 case 2: {
@@ -180,7 +209,7 @@ int main() {
                     break;
                 }
                 case 3: {
-                    string name, newAuthor;
+                    string name, newAuthor, newISBN;
                     int newStock;
                     cout << "\n=== 修改图书信息 ===" << endl;
                     cout << "请输入要修改的图书名称：";
@@ -188,33 +217,94 @@ int main() {
                     cout << "请输入新的作者名称：";
                     getline(cin, newAuthor);
                     newStock = readIntegerInput("请输入新的库存数量：");
-                    manager.updateBook(name, newAuthor, newStock);
+                    
+                    // 输入并验证新ISBN
+                    while (true) {
+                        cout << "请输入新的6位纯数字ISBN编号：";
+                        cin >> newISBN;
+                        cin.ignore(); // 忽略换行符
+                        
+                        // 验证ISBN格式
+                        bool isValid = true;
+                        if (newISBN.size() != 6) {
+                            isValid = false;
+                        } else {
+                            for (char c : newISBN) {
+                                if (!isdigit(c)) {
+                                    isValid = false;
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        if (isValid) {
+                            break; // ISBN格式正确，退出循环
+                        } else {
+                            cout << "错误：ISBN格式不正确！请输入6位纯数字。" << endl;
+                        }
+                    }
+                    
+                    manager.updateBook(name, newAuthor, newStock, newISBN);
                     break;
                 }
                 case 4: {
-                    string name;
+                    string keyword;
                     cout << "\n=== 查询图书 ===" << endl;
-                    cout << "提示：支持书名模糊匹配，例如输入\"三国\"将找到\"三国演义\"" << endl;
-                    cout << "请输入要查询的图书名称：";
-                    getline(cin, name);
-                    manager.searchBook(name);
+                    cout << "提示：支持书名或作者名模糊匹配，例如输入\"三国\"将找到\"三国演义\"，输入\"曹雪芹\"将找到\"红楼梦\"" << endl;
+                    cout << "请输入查询关键词：";
+                    getline(cin, keyword);
+                    manager.searchBook(keyword);
                     break;
                 }
-                case 5:
+                case 5: {
+                    string isbn;
+                    cout << "\n=== ISBN查询 ===" << endl;
+                    cout << "提示：支持6位ISBN编号精确查询，例如输入\"100001\"将找到\"红楼梦\"" << endl;
+                    
+                    // 输入并验证ISBN
+                    while (true) {
+                        cout << "请输入6位纯数字ISBN编号：";
+                        cin >> isbn;
+                        cin.ignore(); // 忽略换行符
+                        
+                        // 验证ISBN格式
+                        bool isValid = true;
+                        if (isbn.size() != 6) {
+                            isValid = false;
+                        } else {
+                            for (char c : isbn) {
+                                if (!isdigit(c)) {
+                                    isValid = false;
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        if (isValid) {
+                            break; // ISBN格式正确，退出循环
+                        } else {
+                            cout << "错误：ISBN格式不正确！请输入6位纯数字。" << endl;
+                        }
+                    }
+                    
+                    manager.searchBookByISBN(isbn);
+                    break;
+                }
+                case 6:
                     cout << "\n=== 所有图书信息 ===" << endl;
                     manager.showAllBooks();
                     break;
-                case 6:
+                case 7:
                     manager.showBorrowStats();
                     break;
-                case 7:
+                case 8:
                     cout << "\n已退出登录，返回到登录选择界面。" << endl;
                     // 重置登录状态
                     isAdmin = false;
                     username = "";
                     password = "";
                     goto loopStart; // 跳回登录选择界面
-                case 8:
+                case 9:
                     cout << "\n" << string(60, '-') << endl;
                     cout << "感谢使用图书管理系统！" << endl;
                     cout << "系统已退出。" << endl;
@@ -235,11 +325,45 @@ int main() {
                     manager.searchBook(keyword);
                     break;
                 }
-                case 2:
+                case 2: {
+                    string isbn;
+                    cout << "\n=== ISBN查询 ===" << endl;
+                    cout << "提示：支持6位ISBN编号精确查询，例如输入\"100001\"将找到\"红楼梦\"" << endl;
+                    
+                    // 输入并验证ISBN
+                    while (true) {
+                        cout << "请输入6位纯数字ISBN编号：";
+                        cin >> isbn;
+                        cin.ignore(); // 忽略换行符
+                        
+                        // 验证ISBN格式
+                        bool isValid = true;
+                        if (isbn.size() != 6) {
+                            isValid = false;
+                        } else {
+                            for (char c : isbn) {
+                                if (!isdigit(c)) {
+                                    isValid = false;
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        if (isValid) {
+                            break; // ISBN格式正确，退出循环
+                        } else {
+                            cout << "错误：ISBN格式不正确！请输入6位纯数字。" << endl;
+                        }
+                    }
+                    
+                    manager.searchBookByISBN(isbn);
+                    break;
+                }
+                case 3:
                     cout << "\n=== 所有图书信息 ===" << endl;
                     manager.showAllBooks();
                     break;
-                case 3: {
+                case 4: {
                     // 检查用户未归还的图书数量
                     int unreturnedCount = manager.getUnreturnedBooksCount(username);
                     
@@ -261,7 +385,7 @@ int main() {
                         break;
                     }
                 }
-                case 4: {
+                case 5: {
                     string bookName;
                     cout << "\n=== 归还图书 ===" << endl;
                     cout << "请输入要归还的图书名称：";
@@ -269,18 +393,18 @@ int main() {
                     manager.returnBook(username, bookName);
                     break;
                 }
-                case 5:
+                case 6:
                     cout << "\n=== 查询借阅信息 ===" << endl;
                     manager.queryBorrowInfo(username);
                     break;
-                case 6:
+                case 7:
                     cout << "\n已退出登录，返回到登录选择界面。" << endl;
                     // 重置登录状态
                     isAdmin = false;
                     username = "";
                     password = "";
                     goto loopStart; // 跳回登录选择界面
-                case 7:
+                case 8:
                     cout << "\n" << string(60, '-') << endl;
                     cout << "感谢使用图书管理系统！" << endl;
                     cout << "系统已退出。" << endl;

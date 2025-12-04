@@ -51,6 +51,11 @@ private:
     
     // 查找图书
     Book* findBook(std::string bookName);
+    Book* findBookByISBN(std::string isbn);
+    
+    // ISBN验证
+    bool isValidISBN(std::string isbn);
+    bool isISBNUnique(std::string isbn);
     
     // 获取当前日期字符串
     std::string getCurrentDate();
@@ -76,10 +81,11 @@ public:
     // 用户登录
     bool login(std::string username, std::string password);
     
-    void addBook(std::string name, std::string author, int stock);
+    void addBook(std::string name, std::string author, int stock, std::string isbn);
     void deleteBook(std::string name);
-    void updateBook(std::string name, std::string newAuthor, int newStock);
+    void updateBook(std::string name, std::string newAuthor, int newStock, std::string newISBN);
     void searchBook(std::string keyword);
+    void searchBookByISBN(std::string isbn);
     
     // 检查用户是否有逾期或即将到期的图书
     void checkOverdueBooks(const std::string& username);

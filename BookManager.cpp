@@ -65,6 +65,14 @@ void BookManager::loadBooks() {
                 book.author = item["author"];
                 book.stock = item["stock"];
                 
+                // 检查是否包含ISBN字段
+                if (item.contains("isbn")) {
+                    book.isbn = item["isbn"];
+                } else {
+                    // 如果没有ISBN字段，使用默认值（000000）
+                    book.isbn = "000000";
+                }
+                
                 books.push_back(book);
             }
         } catch (json::parse_error& e) {
@@ -87,6 +95,7 @@ void BookManager::saveBooks() {
             item["name"] = book.name;
             item["author"] = book.author;
             item["stock"] = book.stock;
+            item["isbn"] = book.isbn;
             j.push_back(item);
         }
         file << j.dump(4); // 格式化输出，缩进4个空格
@@ -96,15 +105,15 @@ void BookManager::saveBooks() {
 
 void BookManager::createDefaultBooks() {
     vector<Book> defaultBooks = {
-        {"红楼梦", "曹雪芹", 10},
-        {"三国演义", "罗贯中", 15},
-        {"水浒传", "施耐庵", 12},
-        {"西游记", "吴承恩", 8},
-        {"论语", "孔子弟子及再传弟子", 20},
-        {"The Great Gatsby", "F. Scott Fitzgerald", 5},
-        {"1984", "George Orwell", 8},
-        {"Pride and Prejudice", "Jane Austen", 6},
-        {"The Catcher in the Rye", "J.D. Salinger", 7}
+        {"红楼梦", "曹雪芹", 10, "100001"},
+        {"三国演义", "罗贯中", 15, "100002"},
+        {"水浒传", "施耐庵", 12, "100003"},
+        {"西游记", "吴承恩", 8, "100004"},
+        {"论语", "孔子弟子及再传弟子", 20, "100005"},
+        {"The Great Gatsby", "F. Scott Fitzgerald", 5, "200001"},
+        {"1984", "George Orwell", 8, "200002"},
+        {"Pride and Prejudice", "Jane Austen", 6, "200003"},
+        {"The Catcher in the Rye", "J.D. Salinger", 7, "200004"}
     };
     books = defaultBooks;
     saveBooks();
@@ -199,6 +208,34 @@ Book* BookManager::findBook(string bookName) {
         }
     }
     return nullptr; // 未找到图书
+}
+
+Book* BookManager::findBookByISBN(string isbn) {
+    for (int i = 0; i < books.size(); i++) {
+        if (books[i].isbn == isbn) {
+            return &books[i];
+        }
+    }
+    return nullptr; // 未找到图书
+}
+
+bool BookManager::isValidISBN(string isbn) {
+    // 检查是否为6位纯数字
+    if (isbn.size() != 6) {
+        return false;
+    }
+    
+    for (char c : isbn) {
+        if (!isdigit(c)) {
+            return false;
+        }
+    }
+    
+    return true;
+}
+
+bool BookManager::isISBNUnique(string isbn) {
+    return findBookByISBN(isbn) == nullptr;
 }
 
 string BookManager::getCurrentDate() {
@@ -324,16 +361,28 @@ bool BookManager::login(string username, string password) {
     return false; // 登录失败
 }
 
-void BookManager::addBook(string name, string author, int stock) {
-    // 检查是否已存在同名图书
+void BookManager::addBook(string name, string author, int stock, string isbn) {
+    // 检查ISBN格式是否正确
+    if (!isValidISBN(isbn)) {
+        cout << "错误：ISBN格式不正确！ISBN必须是6位纯数字。" << endl;
+        return;
+    }
+    
+    // 检查ISBN是否唯一
+    if (!isISBNUnique(isbn)) {
+        cout << "错误：ISBN\"" << isbn << "\"已存在！" << endl;
+        return;
+    }
+    
+    // 检查是否已存在同名图书（保持原有检查，可选）
     for (const Book& book : books) {
         if (book.name == name) {
-            cout << "错误：图书\"" << name << "\"已存在！" << endl;
-            return;
+            cout << "警告：已存在同名图书\"" << name << "\"！" << endl;
+            // 这里不再阻止添加，因为ISBN是唯一标识
         }
     }
     
-    books.push_back({name, author, stock});
+    books.push_back({name, author, stock, isbn});
     saveBooks();
     cout << "图书\"" << name << "\"添加成功！" << endl;
 }
@@ -351,11 +400,24 @@ void BookManager::deleteBook(string name) {
     }
 }
 
-void BookManager::updateBook(string name, string newAuthor, int newStock) {
+void BookManager::updateBook(string name, string newAuthor, int newStock, string newISBN) {
     for (Book& book : books) {
         if (book.name == name) {
+            // 检查新ISBN格式是否正确
+            if (!isValidISBN(newISBN)) {
+                cout << "错误：ISBN格式不正确！ISBN必须是6位纯数字。" << endl;
+                return;
+            }
+            
+            // 检查新ISBN是否唯一（如果与原ISBN不同）
+            if (newISBN != book.isbn && !isISBNUnique(newISBN)) {
+                cout << "错误：ISBN\"" << newISBN << "\"已存在！" << endl;
+                return;
+            }
+            
             book.author = newAuthor;
             book.stock = newStock;
+            book.isbn = newISBN;
             saveBooks();
             cout << "图书\"" << name << "\"更新成功！" << endl;
             return;
@@ -381,9 +443,30 @@ void BookManager::searchBook(string keyword) {
         for (const Book& book : results) {
             cout << "书名：" << book.name << endl;
             cout << "作者：" << book.author << endl;
+            cout << "ISBN：" << book.isbn << endl;
             cout << "库存：" << book.stock << endl;
             cout << "---------------------" << endl;
         }
+    }
+}
+
+void BookManager::searchBookByISBN(string isbn) {
+    // 检查ISBN格式是否正确
+    if (!isValidISBN(isbn)) {
+        cout << "错误：ISBN格式不正确！ISBN必须是6位纯数字。" << endl;
+        return;
+    }
+    
+    Book* book = findBookByISBN(isbn);
+    
+    if (book == nullptr) {
+        cout << "错误：未找到ISBN为\"" << isbn << "\"的图书！" << endl;
+    } else {
+        cout << "\n=== 搜索结果 ===" << endl;
+        cout << "书名：" << book->name << endl;
+        cout << "作者：" << book->author << endl;
+        cout << "ISBN：" << book->isbn << endl;
+        cout << "库存：" << book->stock << endl;
     }
 }
 
@@ -490,9 +573,15 @@ bool BookManager::borrowBook(string username, string bookName) {
 
 bool BookManager::returnBook(string username, string bookName) {
     User* user = findUser(username);
+    Book* book = findBook(bookName);
     
     if (user == nullptr) {
         cout << "错误：未找到用户！" << endl;
+        return false;
+    }
+    
+    if (book == nullptr) {
+        cout << "错误：未找到图书！" << endl;
         return false;
     }
     
@@ -507,13 +596,6 @@ bool BookManager::returnBook(string username, string bookName) {
     
     if (recordToReturn == nullptr) {
         cout << "错误：您没有借阅这本图书或已归还！" << endl;
-        return false;
-    }
-    
-    // 查找图书
-    Book* book = findBook(bookName);
-    if (book == nullptr) {
-        cout << "错误：未找到图书！" << endl;
         return false;
     }
     
@@ -549,6 +631,7 @@ void BookManager::showAllBooks() {
     for (const Book& book : books) {
         cout << "书名：" << book.name << endl;
         cout << "作者：" << book.author << endl;
+        cout << "ISBN：" << book.isbn << endl;
         cout << "库存：" << book.stock << endl;
         if (book.stock > 0) {
             cout << "状态：可借阅" << endl;

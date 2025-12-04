@@ -34,6 +34,12 @@
             {
                 "bookName": "测试",
                 "borrowDate": "2025-12-04",
+                "returnDate": "2025-12-04",
+                "status": "已归还"
+            },
+            {
+                "bookName": "测试",
+                "borrowDate": "2025-12-04",
                 "returnDate": "",
                 "status": "已借阅"
             },

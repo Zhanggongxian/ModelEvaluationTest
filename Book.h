@@ -8,6 +8,7 @@ struct Book {
     std::string name;
     std::string author;
     int stock;
+    std::string isbn;
 };
 
 #endif // BOOK_H
