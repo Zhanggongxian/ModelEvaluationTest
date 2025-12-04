@@ -2,154 +2,132 @@
   {
     "name": "西游记",
     "author": "吴承恩",
-    "isbn": "100001",
     "stock": 10,
     "borrowedCount": 0
   },
   {
     "name": "红楼梦",
     "author": "曹雪芹",
-    "isbn": "100002",
     "stock": 9,
-    "borrowedCount": -1
+    "borrowedCount": 1
   },
   {
     "name": "三国演义",
     "author": "罗贯中",
-    "isbn": "100003",
     "stock": 15,
     "borrowedCount": 0
   },
   {
     "name": "水浒传",
     "author": "施耐庵",
-    "isbn": "100004",
     "stock": 12,
     "borrowedCount": 0
   },
   {
     "name": "儒林外史",
     "author": "吴敬梓",
-    "isbn": "100005",
     "stock": 5,
     "borrowedCount": 0
   },
   {
     "name": "聊斋志异",
     "author": "蒲松龄",
-    "isbn": "100006",
     "stock": 7,
     "borrowedCount": 0
   },
   {
     "name": "论语",
     "author": "孔子及其弟子",
-    "isbn": "100007",
     "stock": 20,
     "borrowedCount": 0
   },
   {
     "name": "道德经",
     "author": "老子",
-    "isbn": "100008",
     "stock": 18,
     "borrowedCount": 0
   },
   {
     "name": "唐诗三百首",
     "author": "蘅塘退士",
-    "isbn": "100009",
     "stock": 12,
     "borrowedCount": 0
   },
   {
     "name": "宋词选",
     "author": "胡云翼",
-    "isbn": "100010",
     "stock": 10,
     "borrowedCount": 0
   },
   {
     "name": "Pride and Prejudice",
     "author": "Jane Austen",
-    "isbn": "200001",
     "stock": 15,
     "borrowedCount": 0
   },
   {
     "name": "To Kill a Mockingbird",
     "author": "Harper Lee",
-    "isbn": "200002",
     "stock": 12,
     "borrowedCount": 0
   },
   {
     "name": "1984",
     "author": "George Orwell",
-    "isbn": "200003",
     "stock": 18,
     "borrowedCount": 0
   },
   {
     "name": "The Great Gatsby",
     "author": "F. Scott Fitzgerald",
-    "isbn": "200004",
     "stock": 10,
     "borrowedCount": 0
   },
   {
     "name": "The Catcher in the Rye",
     "author": "J.D. Salinger",
-    "isbn": "200005",
     "stock": 14,
     "borrowedCount": 0
   },
   {
     "name": "Harry Potter and the Philosopher's Stone",
     "author": "J.K. Rowling",
-    "isbn": "200006",
     "stock": 25,
     "borrowedCount": 0
   },
   {
     "name": "The Lord of the Rings",
     "author": "J.R.R. Tolkien",
-    "isbn": "200007",
     "stock": 18,
     "borrowedCount": 0
   },
   {
     "name": "The Hobbit",
     "author": "J.R.R. Tolkien",
-    "isbn": "200008",
     "stock": 15,
     "borrowedCount": 0
   },
   {
     "name": "Wuthering Heights",
     "author": "Emily Brontë",
-    "isbn": "200009",
     "stock": 12,
     "borrowedCount": 0
   },
   {
     "name": "Jane Eyre",
     "author": "Charlotte Brontë",
-    "isbn": "200010",
     "stock": 14,
     "borrowedCount": 0
   },
   {
     "name": "测试",
     "author": "测试",
-    "isbn": "000000",
     "stock": 10,
     "borrowedCount": 0
   },
   {
     "name": "测试",
     "author": "测试",
-    "isbn": "999999",
     "stock": 1,
     "borrowedCount": 1
   }

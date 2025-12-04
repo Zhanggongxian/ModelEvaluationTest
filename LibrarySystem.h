@@ -15,8 +15,10 @@ class LibrarySystem {
 private:
     std::vector<Book> books;
     std::vector<User> users;
+    std::vector<std::string> categories; // 图书分类列表
     const std::string BOOKS_FILE = "books.json";
     const std::string USERS_FILE = "users.json";
+    const std::string CATEGORIES_FILE = "categories.json";
     User* currentUser; // 当前登录用户
 
     // 验证用户输入是否为整数
@@ -27,6 +29,9 @@ private:
 
     // 检查ISBN是否已存在
     bool isISBNExists(const std::string& isbn);
+
+    // 检查分类是否已存在
+    bool isCategoryExists(const std::string& category);
 
     // 从文件加载图书数据
     void loadBooks();
@@ -40,8 +45,26 @@ private:
     // 保存用户数据到文件
     void saveUsers();
 
+    // 从文件加载分类数据
+    void loadCategories();
+
+    // 保存分类数据到文件
+    void saveCategories();
+
     // 创建默认中英文图书
     void createDefaultBooks();
+
+    // 创建默认分类
+    void createDefaultCategories();
+
+    // 显示分类管理菜单
+    void showCategoryManagementMenu();
+    // 添加分类
+    void addCategory();
+    // 删除分类
+    void deleteCategory();
+    // 显示所有分类
+    void showAllCategories();
 
     // 创建默认用户
     void createDefaultUsers();
@@ -94,6 +117,17 @@ public:
 
     // 显示借阅统计（管理员功能）
     void showBorrowStatistics();
-};
+
+    // 显示分类管理菜单（管理员功能）
+    void showCategoryManagementMenu();
+
+    // 添加分类（管理员功能）
+    void addCategory();
+
+    // 修改分类名称（管理员功能）
+    void updateCategory();
+
+    // 显示所有分类
+    void showAllCategories();
 
 #endif // LIBRARYSYSTEM_H

@@ -9,10 +9,11 @@ public:
     std::string name;
     std::string author;
     std::string isbn; // ISBN编号，6位纯数字
+    std::string category; // 图书分类
     int stock;
     int borrowedCount; // 已借阅数量
 
-    Book(std::string n, std::string a, std::string i, int s) : name(n), author(a), isbn(i), stock(s), borrowedCount(0) {}
+    Book(std::string n, std::string a, std::string i, std::string c, int s) : name(n), author(a), isbn(i), category(c), stock(s), borrowedCount(0) {}
 };
 
 #endif // BOOK_H

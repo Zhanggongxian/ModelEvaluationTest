@@ -71,12 +71,13 @@ int main() {
                             cout << "6. 查看用户信息" << endl;
                             cout << "7. 查询借阅信息" << endl;
                             cout << "8. 借阅统计" << endl;
+                            cout << "9. 分类管理" << endl;
                             cout << "0. 退出登录" << endl;
                             cout << "=========================================" << endl;
                             cout << "请输入操作选项: ";
                             
                             // 验证用户输入是否为整数
-                            while (!(cin >> choice) || choice < 0 || choice > 8) {
+                            while (!(cin >> choice) || choice < 0 || choice > 9) {
                                 cin.clear();
                                 cin.ignore(numeric_limits<streamsize>::max(), '\n');
                                 cout << "错误：请输入有效的选项: ";
@@ -114,6 +115,10 @@ int main() {
                                 case 8:
                                     cout << "\n--- 借阅统计 ---" << endl;
                                     system.showBorrowStatistics();
+                                    break;
+                                case 9:
+                                    cout << "\n--- 分类管理 ---" << endl;
+                                    system.showCategoryManagementMenu();
                                     break;
                                 case 0:
                                     system.logout();
