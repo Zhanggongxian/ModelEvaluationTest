@@ -1,0 +1,104 @@
+[
+    {
+        "author": "刘慈欣",
+        "isbn": "1000001",
+        "name": "三体",
+        "stock": 49
+    },
+    {
+        "author": "余华",
+        "isbn": "1000002",
+        "name": "活着",
+        "stock": 30
+    },
+    {
+        "author": "加西亚·马尔克斯",
+        "isbn": "1000003",
+        "name": "百年孤独",
+        "stock": 25
+    },
+    {
+        "author": "钱钟书",
+        "isbn": "1000004",
+        "name": "围城",
+        "stock": 40
+    },
+    {
+        "author": "路遥",
+        "isbn": "1000005",
+        "name": "平凡的世界",
+        "stock": 35
+    },
+    {
+        "author": "曹雪芹",
+        "isbn": "1000006",
+        "name": "红楼梦",
+        "stock": 45
+    },
+    {
+        "author": "吴承恩",
+        "isbn": "1000007",
+        "name": "西游记",
+        "stock": 41
+    },
+    {
+        "author": "Harper Lee",
+        "isbn": "1000008",
+        "name": "To Kill a Mockingbird",
+        "stock": 20
+    },
+    {
+        "author": "George Orwell",
+        "isbn": "1000009",
+        "name": "1984",
+        "stock": 30
+    },
+    {
+        "author": "Jane Austen",
+        "isbn": "10000010",
+        "name": "Pride and Prejudice",
+        "stock": 28
+    },
+    {
+        "author": "F. Scott Fitzgerald",
+        "isbn": "10000011",
+        "name": "The Great Gatsby",
+        "stock": 22
+    },
+    {
+        "author": "J.D. Salinger",
+        "isbn": "10000012",
+        "name": "The Catcher in the Rye",
+        "stock": 18
+    },
+    {
+        "author": "测试",
+        "isbn": "10000013",
+        "name": "测试",
+        "stock": 999
+    },
+    {
+        "author": "测试",
+        "isbn": "10000014",
+        "name": "测试1",
+        "stock": 2
+    },
+    {
+        "author": "测试",
+        "isbn": "10000015",
+        "name": "测试2",
+        "stock": 10
+    },
+    {
+        "author": "测试",
+        "isbn": "999999",
+        "name": "测试",
+        "stock": 10
+    },
+    {
+        "author": "测试",
+        "isbn": "000000",
+        "name": "测试",
+        "stock": 1
+    }
+]
