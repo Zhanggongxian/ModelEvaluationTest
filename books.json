@@ -1,0 +1,80 @@
+[
+    {
+        "author": "曹雪芹",
+        "isbn": "000000",
+        "name": "红楼梦",
+        "stock": 10
+    },
+    {
+        "author": "罗贯中",
+        "isbn": "000000",
+        "name": "三国演义",
+        "stock": 14
+    },
+    {
+        "author": "施耐庵",
+        "isbn": "000000",
+        "name": "水浒传",
+        "stock": 12
+    },
+    {
+        "author": "吴承恩",
+        "isbn": "000000",
+        "name": "西游记",
+        "stock": 8
+    },
+    {
+        "author": "孔子弟子及再传弟子",
+        "isbn": "000000",
+        "name": "论语",
+        "stock": 20
+    },
+    {
+        "author": "F. Scott Fitzgerald",
+        "isbn": "000000",
+        "name": "The Great Gatsby",
+        "stock": 5
+    },
+    {
+        "author": "George Orwell",
+        "isbn": "000000",
+        "name": "1984",
+        "stock": 8
+    },
+    {
+        "author": "Jane Austen",
+        "isbn": "000000",
+        "name": "Pride and Prejudice",
+        "stock": 6
+    },
+    {
+        "author": "J.D. Salinger",
+        "isbn": "000000",
+        "name": "The Catcher in the Rye",
+        "stock": 7
+    },
+    {
+        "author": "sx",
+        "isbn": "000000",
+        "name": "sx",
+        "stock": 1000
+    },
+    {
+        "author": "张功贤",
+        "isbn": "000000",
+        "name": "三国",
+        "stock": 998
+    },
+    {
+        "author": "测试",
+        "isbn": "000000",
+        "name": "测试",
+        "stock": 0
+    },
+    {
+        "author": "测试",
+        "isbn": "111111",
+        "name": "测试",
+        "stock": 10
+    }
+]
