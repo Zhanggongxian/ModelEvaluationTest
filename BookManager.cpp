@@ -60,6 +60,61 @@ private:
     const string BOOKS_FILE = "books.json";
     const string USERS_FILE = "users.json";
     
+    // 内部结构体用于借阅统计
+    struct BorrowStats {
+        string bookName;
+        string author;
+        int borrowCount;
+        
+        // 默认构造函数
+        BorrowStats() : bookName(""), author(""), borrowCount(0) {}
+        
+        // 带参数的构造函数
+        BorrowStats(string bn, string a, int bc) : bookName(bn), author(a), borrowCount(bc) {}
+        
+        // 用于排序的比较函数
+        bool operator<(const BorrowStats& other) const {
+            return borrowCount > other.borrowCount;
+        }
+    };
+    
+    // 获取30天内借阅次数Top2的图书
+    vector<BorrowStats> getTopBorrowedBooks() {
+        vector<BorrowStats> stats;
+        string currentDate = getCurrentDate();
+        
+        // 初始化所有图书的借阅统计
+        for (const Book& book : books) {
+            stats.emplace_back(book.name, book.author, 0);
+        }
+        
+        // 统计所有用户近30天的借阅记录
+        for (const User& user : users) {
+            for (const BorrowRecord& record : user.borrowRecords) {
+                // 检查借阅日期是否在近30天内
+                if (getDaysDiff(record.borrowDate, currentDate) <= 30 && 
+                    getDaysDiff(record.borrowDate, currentDate) >= 0) {
+                    
+                    // 找到对应的图书并增加借阅次数
+                    for (BorrowStats& stat : stats) {
+                        if (stat.bookName == record.bookName) {
+                            stat.borrowCount++;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        
+        // 排序并取前2名
+        sort(stats.begin(), stats.end());
+        if (stats.size() > 2) {
+            stats.resize(2);
+        }
+        
+        return stats;
+    }
+    
     void loadBooks() {
         ifstream file(BOOKS_FILE);
         if (file.is_open()) {
@@ -196,6 +251,71 @@ public:
     BookManager() {
         loadBooks();
         loadUsers();
+    }
+    
+    // 管理员端显示借阅统计
+    void showBorrowStats() {
+        vector<BorrowStats> topBooks = getTopBorrowedBooks();
+        
+        cout << "\n" << string(60, '-') << endl;
+        cout << "=== 近30天图书借阅次数 Top2 ===" << endl;
+        cout << string(60, '-') << endl;
+        
+        // 打印表头
+        cout << "| 排名 | 图书名称 | 作者 | 借阅次数 |" << endl;
+        cout << string(60, '-') << endl;
+        
+        if (topBooks.empty() || topBooks[0].borrowCount == 0) {
+            cout << "|      | 暂无借阅记录 | | |" << endl;
+        } else {
+            for (int i = 0; i < topBooks.size(); i++) {
+                if (topBooks[i].borrowCount == 0) break;
+                
+                // 格式化输出，确保表格对齐
+                cout << "| 第" << (i + 1) << "名 | " << topBooks[i].bookName << " | ";
+                cout << topBooks[i].author << " | " << topBooks[i].borrowCount << "次 |" << endl;
+            }
+        }
+        
+        cout << string(60, '-') << endl;
+    }
+    
+    // 借阅人端推荐Top2图书
+    void recommendTopBooks() {
+        vector<BorrowStats> topBooks = getTopBorrowedBooks();
+        
+        if (topBooks.empty() || topBooks[0].borrowCount == 0) {
+            cout << "\n📚 暂无热门借阅图书推荐" << endl;
+        } else {
+            cout << "\n🌟 近30天最受欢迎的图书 Top2 🌟" << endl;
+            cout << "=========================================" << endl;
+            
+            for (int i = 0; i < topBooks.size(); i++) {
+                if (topBooks[i].borrowCount == 0) break;
+                
+                cout << i + 1 << ". 《" << topBooks[i].bookName << "》" << endl;
+                cout << "   作者：" << topBooks[i].author << endl;
+                cout << "   近30天借阅次数：" << topBooks[i].borrowCount << "次" << endl;
+                cout << "=========================================" << endl;
+            }
+            
+            cout << "✨ 这些书非常受欢迎，值得一看！✨" << endl;
+        }
+    }
+    
+    // 检查用户未归还的图书数量
+    int getUnreturnedBooksCount(const string& username) {
+        User* user = findUser(username);
+        if (user == nullptr) return 0;
+        
+        int count = 0;
+        for (const BorrowRecord& record : user->borrowRecords) {
+            if (record.status == "已借阅") {
+                count++;
+            }
+        }
+        
+        return count;
     }
     
     // 用户注册
@@ -539,40 +659,53 @@ int main() {
     cout << "欢迎使用图书管理系统！" << endl;
     
     while (true) {
-        cout << "\n1. 登录系统" << endl;
-        cout << "2. 注册新用户" << endl;
-        cout << "3. 退出系统" << endl;
+        cout << "\n=== 登录选择 ===" << endl;
+        cout << "1. 管理员登录" << endl;
+        cout << "2. 借阅人登录" << endl;
+        cout << "3. 注册新用户" << endl;
+        cout << "4. 退出系统" << endl;
         
-        int choice = readIntegerInput("请选择操作(1-3)：");
+        int choice = readIntegerInput("请选择操作(1-4)：");
         
         switch (choice) {
             case 1: {
-                // 用户登录
-                cout << "\n=== 登录系统 ===" << endl;
+                // 管理员登录
+                cout << "\n=== 管理员登录 ===" << endl;
+                cout << "请输入管理员用户名：";
+                cin >> username;
+                cout << "请输入管理员密码：";
+                cin >> password;
+                
+                if (username == "admin" && password == "admin") {
+                    cout << "\n管理员登录成功！" << endl;
+                    isAdmin = true;
+                    goto mainMenu; // 登录成功后跳转到主菜单
+                } else {
+                    cout << "\n登录失败：管理员用户名或密码错误！请重新尝试。" << endl;
+                }
+                break;
+            }
+            case 2: {
+                // 借阅人登录
+                cout << "\n=== 借阅人登录 ===" << endl;
                 cout << "请输入用户名：";
                 cin >> username;
                 cout << "请输入密码：";
                 cin >> password;
                 
-                if (manager.login(username, password)) {
-                    cout << "\n登录成功！" << endl;
-                    
-                    // 检查是否为管理员
-                    if (username == "admin" && password == "admin") {
-                        isAdmin = true;
-                    } else {
-                        isAdmin = false;
-                        // 普通用户登录后检查逾期提醒
-                        manager.checkOverdueBooks(username);
-                    }
-                    
+                // 检查是否为普通用户（不是管理员）
+                if (manager.login(username, password) && !(username == "admin" && password == "admin")) {
+                    cout << "\n借阅人登录成功！" << endl;
+                    isAdmin = false;
+                    // 普通用户登录后检查逾期提醒
+                    manager.checkOverdueBooks(username);
                     goto mainMenu; // 登录成功后跳转到主菜单
                 } else {
                     cout << "\n登录失败：用户名或密码错误！请重新尝试。" << endl;
                 }
                 break;
             }
-            case 2: {
+            case 3: {
                 // 用户注册
                 cout << "\n=== 注册新用户 ===" << endl;
                 cout << "请输入用户名：";
@@ -581,18 +714,18 @@ int main() {
                 cin >> password;
                 
                 if (manager.registerUser(username, password)) {
-                    cout << "\n注册成功！请登录系统。" << endl;
+                    cout << "\n注册成功！请以借阅人身份登录系统。" << endl;
                 } else {
                     cout << "\n注册失败：用户名已存在！请重新尝试。" << endl;
                 }
                 break;
             }
-            case 3:
+            case 4:
                 cout << "\n感谢使用图书管理系统！" << endl;
                 cout << "系统已退出。" << endl;
                 return 0;
             default:
-                cout << "\n错误：无效的操作选择！请输入1-3之间的整数。" << endl;
+                cout << "\n错误：无效的操作选择！请输入1-4之间的整数。" << endl;
         }
     }
     
@@ -600,7 +733,7 @@ int main() {
     // 主菜单
     int mainChoice;
     while (true) {
-        cout << "\n" << string(50, '-') << endl;
+        cout << "\n" << string(60, '-') << endl;
         if (isAdmin) {
             cout << "=== 管理员功能菜单 ===" << endl;
             cout << "1. 新增图书 - 添加一本新的图书到系统" << endl;
@@ -608,22 +741,25 @@ int main() {
             cout << "3. 修改图书信息 - 更新图书的作者或库存信息" << endl;
             cout << "4. 查询图书 - 根据书名模糊查找图书" << endl;
             cout << "5. 显示所有图书 - 列出系统中所有的图书" << endl;
-            cout << "6. 退出系统 - 关闭图书管理系统" << endl;
+            cout << "6. 借阅统计 - 查看近30天图书借阅次数 Top2" << endl;
+            cout << "7. 退出登录 - 返回到登录选择界面" << endl;
+            cout << "8. 退出系统 - 关闭图书管理系统" << endl;
         } else {
-            cout << "=== 用户功能菜单 ===" << endl;
+            cout << "=== 借阅人功能菜单 ===" << endl;
             cout << "1. 查询图书 - 支持书名或作者名模糊查找" << endl;
             cout << "2. 显示所有图书 - 列出系统中所有的图书" << endl;
             cout << "3. 借阅图书 - 借阅一本图书（最多同时借阅2本）" << endl;
             cout << "4. 归还图书 - 归还已借阅的图书" << endl;
             cout << "5. 查询借阅信息 - 查看个人借阅记录" << endl;
-            cout << "6. 退出系统 - 关闭图书管理系统" << endl;
+            cout << "6. 退出登录 - 返回到登录选择界面" << endl;
+            cout << "7. 退出系统 - 关闭图书管理系统" << endl;
         }
-        cout << string(50, '-') << endl;
+        cout << string(60, '-') << endl;
         
         if (isAdmin) {
-            mainChoice = readIntegerInput("请选择功能(1-6)：");
+            mainChoice = readIntegerInput("请选择功能(1-8)：");
         } else {
-            mainChoice = readIntegerInput("请选择功能(1-6)：");
+            mainChoice = readIntegerInput("请选择功能(1-7)：");
         }
         
         cin.ignore(); // 忽略换行符
@@ -677,16 +813,26 @@ int main() {
                     manager.showAllBooks();
                     break;
                 case 6:
-                    cout << "\n" << string(50, '-') << endl;
+                    manager.showBorrowStats();
+                    break;
+                case 7:
+                    cout << "\n已退出登录，返回到登录选择界面。" << endl;
+                    // 重置登录状态
+                    isAdmin = false;
+                    username = "";
+                    password = "";
+                    goto loopStart; // 跳回登录选择界面
+                case 8:
+                    cout << "\n" << string(60, '-') << endl;
                     cout << "感谢使用图书管理系统！" << endl;
                     cout << "系统已退出。" << endl;
-                    cout << string(50, '-') << endl;
+                    cout << string(60, '-') << endl;
                     return 0;
                 default:
-                    cout << "\n错误：无效的功能选择！请输入1-6之间的整数。" << endl;
+                    cout << "\n错误：无效的功能选择！请输入1-8之间的整数。" << endl;
             }
         } else {
-            // 用户功能
+            // 借阅人功能
             switch (mainChoice) {
                 case 1: {
                     string keyword;
@@ -702,13 +848,26 @@ int main() {
                     manager.showAllBooks();
                     break;
                 case 3: {
-                    string bookName;
-                    cout << "\n=== 借阅图书 ===" << endl;
-                    cout << "提示：每位用户最多同时借阅2本书，每本书借阅期限为30天" << endl;
-                    cout << "请输入要借阅的图书名称：";
-                    getline(cin, bookName);
-                    manager.borrowBook(username, bookName);
-                    break;
+                    // 检查用户未归还的图书数量
+                    int unreturnedCount = manager.getUnreturnedBooksCount(username);
+                    
+                    if (unreturnedCount >= 2) {
+                        cout << "\n⚠️  借阅限制：您最多只能同时借阅2本书！" << endl;
+                        cout << "   请先归还部分图书，然后再借阅新图书。" << endl;
+                        break;
+                    } else {
+                        // 推荐Top2图书
+                        manager.recommendTopBooks();
+                        
+                        // 继续借阅流程
+                        string bookName;
+                        cout << "\n=== 借阅图书 ===" << endl;
+                        cout << "提示：每位用户最多同时借阅2本书，每本书借阅期限为30天" << endl;
+                        cout << "请输入要借阅的图书名称：";
+                        getline(cin, bookName);
+                        manager.borrowBook(username, bookName);
+                        break;
+                    }
                 }
                 case 4: {
                     string bookName;
@@ -723,16 +882,25 @@ int main() {
                     manager.queryBorrowInfo(username);
                     break;
                 case 6:
-                    cout << "\n" << string(50, '-') << endl;
+                    cout << "\n已退出登录，返回到登录选择界面。" << endl;
+                    // 重置登录状态
+                    isAdmin = false;
+                    username = "";
+                    password = "";
+                    goto loopStart; // 跳回登录选择界面
+                case 7:
+                    cout << "\n" << string(60, '-') << endl;
                     cout << "感谢使用图书管理系统！" << endl;
                     cout << "系统已退出。" << endl;
-                    cout << string(50, '-') << endl;
+                    cout << string(60, '-') << endl;
                     return 0;
                 default:
-                    cout << "\n错误：无效的功能选择！请输入1-6之间的整数。" << endl;
+                    cout << "\n错误：无效的功能选择！请输入1-7之间的整数。" << endl;
             }
         }
     }
     
-    return 0;
+    loopStart:
+    // 跳回登录选择界面
+    return main();
 }
