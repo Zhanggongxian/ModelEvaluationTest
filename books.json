@@ -1,0 +1,67 @@
+[
+    {
+        "author": "刘慈欣",
+        "name": "三体",
+        "stock": 49
+    },
+    {
+        "author": "余华",
+        "name": "活着",
+        "stock": 30
+    },
+    {
+        "author": "加西亚·马尔克斯",
+        "name": "百年孤独",
+        "stock": 25
+    },
+    {
+        "author": "钱钟书",
+        "name": "围城",
+        "stock": 40
+    },
+    {
+        "author": "路遥",
+        "name": "平凡的世界",
+        "stock": 35
+    },
+    {
+        "author": "曹雪芹",
+        "name": "红楼梦",
+        "stock": 45
+    },
+    {
+        "author": "吴承恩",
+        "name": "西游记",
+        "stock": 41
+    },
+    {
+        "author": "Harper Lee",
+        "name": "To Kill a Mockingbird",
+        "stock": 20
+    },
+    {
+        "author": "George Orwell",
+        "name": "1984",
+        "stock": 30
+    },
+    {
+        "author": "Jane Austen",
+        "name": "Pride and Prejudice",
+        "stock": 28
+    },
+    {
+        "author": "F. Scott Fitzgerald",
+        "name": "The Great Gatsby",
+        "stock": 22
+    },
+    {
+        "author": "J.D. Salinger",
+        "name": "The Catcher in the Rye",
+        "stock": 18
+    },
+    {
+        "author": "测试",
+        "name": "测试",
+        "stock": 1000
+    }
+]
