@@ -1,0 +1,63 @@
+[
+    {
+        "borrowRecords": [
+            {
+                "bookName": "三体",
+                "borrowDate": "2025-12-03 20:40:10",
+                "dueDate": "",
+                "isReturned": false,
+                "returnDate": ""
+            }
+        ],
+        "password": "user",
+        "username": "user"
+    },
+    {
+        "borrowRecords": [
+            {
+                "bookName": "三体",
+                "borrowDate": "2025-12-03 20:41:25",
+                "dueDate": "",
+                "isReturned": true,
+                "returnDate": "2025-12-04 10:52:03"
+            },
+            {
+                "bookName": "三体",
+                "borrowDate": "2025-12-03 21:19:50",
+                "dueDate": "",
+                "isReturned": true,
+                "returnDate": "2025-12-04 14:45:56"
+            },
+            {
+                "bookName": "西游记",
+                "borrowDate": "2025-12-04 10:52:26",
+                "dueDate": "",
+                "isReturned": true,
+                "returnDate": "2025-12-05 16:07:32"
+            },
+            {
+                "bookName": "测试",
+                "borrowDate": "2025-12-04 16:01:57",
+                "dueDate": "",
+                "isReturned": true,
+                "returnDate": "2025-12-05 16:17:49"
+            },
+            {
+                "bookName": "三体",
+                "borrowDate": "2025-12-05 16:08:17",
+                "dueDate": "2026-01-04 16:08:17",
+                "isReturned": false,
+                "returnDate": ""
+            },
+            {
+                "bookName": "测试",
+                "borrowDate": "2025-12-05 16:17:57",
+                "dueDate": "2025-12-15 16:17:57",
+                "isReturned": false,
+                "returnDate": ""
+            }
+        ],
+        "password": "zgx",
+        "username": "zgx"
+    }
+]
