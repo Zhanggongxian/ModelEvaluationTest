@@ -74,14 +74,14 @@
         "category": "其他",
         "isbn": "000000",
         "name": "三国",
-        "stock": 998
+        "stock": 997
     },
     {
         "author": "测试",
         "category": "其他",
         "isbn": "000000",
         "name": "测试",
-        "stock": 0
+        "stock": 1
     },
     {
         "author": "测试",

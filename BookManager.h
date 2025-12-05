@@ -14,9 +14,15 @@ private:
     std::vector<Book> books;
     std::vector<User> users;
     std::vector<std::string> categories; // 图书分类列表
+    int defaultBorrowDays; // 默认借阅天数
     const std::string BOOKS_FILE = "books.json";
     const std::string USERS_FILE = "users.json";
     const std::string CATEGORIES_FILE = "categories.json";
+    const std::string CONFIG_FILE = "config.json";
+
+    // 配置文件相关方法
+    void loadConfig();
+    void saveConfig();
     
     // 内部结构体用于借阅统计
     struct BorrowStats {
@@ -68,11 +74,18 @@ private:
     // 获取当前日期字符串
     std::string getCurrentDate();
     
+    // 计算指定日期加上若干天后的日期字符串
+    std::string calculateExpectedReturnDate(const std::string& borrowDate, int days);
+    
     // 计算两个日期之间的天数差
     int getDaysDiff(const std::string& date1, const std::string& date2);
     
 public:
     BookManager();
+    
+    // 配置相关方法
+    void setDefaultBorrowDays(int days);
+    int getDefaultBorrowDays();
     
     // 分类管理方法
     bool addCategory(const std::string& category);

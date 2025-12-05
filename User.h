@@ -8,6 +8,7 @@ struct BorrowRecord {
     std::string bookName;
     std::string borrowDate; // 借阅日期
     std::string returnDate; // 归还日期
+    std::string expectedReturnDate; // 预计归还日期
     std::string status; // 状态：已借阅、已归还、逾期
 };
 

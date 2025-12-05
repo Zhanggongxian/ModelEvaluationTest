@@ -137,8 +137,9 @@ int main() {
             cout << "7. 显示所有图书 - 列出系统中所有的图书" << endl;
             cout << "8. 分类管理 - 管理图书分类，包括添加和修改分类" << endl;
             cout << "9. 借阅统计 - 查看近30天图书借阅次数 Top2" << endl;
-            cout << "10. 退出登录 - 返回到登录选择界面" << endl;
-            cout << "11. 退出系统 - 关闭图书管理系统" << endl;
+            cout << "10. 设置默认借阅天数 - 设置图书的默认借阅天数" << endl;
+            cout << "11. 退出登录 - 返回到登录选择界面" << endl;
+            cout << "12. 退出系统 - 关闭图书管理系统" << endl;
         } else {
             cout << "=== 借阅人功能菜单 ===" << endl;
             cout << "1. 查询图书 - 支持书名或作者名模糊查找" << endl;
@@ -153,7 +154,7 @@ int main() {
         cout << string(60, '-') << endl;
         
         if (isAdmin) {
-            mainChoice = readIntegerInput("请选择功能(1-11)：");
+            mainChoice = readIntegerInput("请选择功能(1-12)：");
         } else {
             mainChoice = readIntegerInput("请选择功能(1-8)：");
         }
@@ -468,21 +469,35 @@ int main() {
                 case 9:
                     manager.showBorrowStats();
                     break;
-                case 10:
+                case 10: {
+                    // 设置默认借阅天数
+                    cout << "\n=== 设置默认借阅天数 ===" << endl;
+                    cout << "当前默认借阅天数：" << manager.getDefaultBorrowDays() << "天" << endl;
+                    int newDays = readIntegerInput("请输入新的默认借阅天数：");
+                    
+                    if (newDays > 0) {
+                        manager.setDefaultBorrowDays(newDays);
+                        cout << "\n默认借阅天数设置成功！新的默认借阅天数为：" << newDays << "天" << endl;
+                    } else {
+                        cout << "\n错误：借阅天数必须大于0！设置失败。" << endl;
+                    }
+                    break;
+                }
+                case 11:
                     cout << "\n已退出登录，返回到登录选择界面。" << endl;
                     // 重置登录状态
                     isAdmin = false;
                     username = "";
                     password = "";
                     goto loopStart; // 跳回登录选择界面
-                case 11:
+                case 12:
                     cout << "\n" << string(60, '-') << endl;
                     cout << "感谢使用图书管理系统！" << endl;
                     cout << "系统已退出。" << endl;
                     cout << string(60, '-') << endl;
                     return 0;
                 default:
-                    cout << "\n错误：无效的功能选择！请输入1-11之间的整数。" << endl;
+                    cout << "\n错误：无效的功能选择！请输入1-12之间的整数。" << endl;
             }
         } else {
             // 借阅人功能
@@ -549,7 +564,7 @@ int main() {
                         // 继续借阅流程
                         string bookName;
                         cout << "\n=== 借阅图书 ===" << endl;
-                        cout << "提示：每位用户最多同时借阅2本书，每本书借阅期限为30天" << endl;
+                        cout << "提示：每位用户最多同时借阅2本书，每本书借阅期限为" << manager.getDefaultBorrowDays() << "天" << endl;
                         cout << "请输入要借阅的图书名称：";
                         getline(cin, bookName);
                         manager.borrowBook(username, bookName);

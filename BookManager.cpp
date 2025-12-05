@@ -12,9 +12,55 @@
 using namespace std;
 
 BookManager::BookManager() {
+    loadConfig();
     loadCategories();
     loadBooks();
     loadUsers();
+}
+
+// 配置文件相关方法实现
+void BookManager::loadConfig() {
+    ifstream file(CONFIG_FILE);
+    if (file.is_open()) {
+        try {
+            json j;
+            file >> j;
+            
+            if (j.contains("defaultBorrowDays")) {
+                defaultBorrowDays = j["defaultBorrowDays"];
+            } else {
+                defaultBorrowDays = 30; // 默认值
+            }
+        } catch (json::parse_error& e) {
+            cout << "警告：配置文件格式错误，将使用默认配置。" << endl;
+            defaultBorrowDays = 30;
+        }
+        file.close();
+    } else {
+        // 如果文件不存在，使用默认配置并创建文件
+        defaultBorrowDays = 30;
+        saveConfig();
+    }
+}
+
+void BookManager::saveConfig() {
+    ofstream file(CONFIG_FILE);
+    if (file.is_open()) {
+        json j;
+        j["defaultBorrowDays"] = defaultBorrowDays;
+        file << j.dump(4); // 格式化输出，缩进4个空格
+        file.close();
+    }
+}
+
+// 配置相关公共方法实现
+void BookManager::setDefaultBorrowDays(int days) {
+    defaultBorrowDays = days;
+    saveConfig();
+}
+
+int BookManager::getDefaultBorrowDays() {
+    return defaultBorrowDays;
 }
 
 vector<BookManager::BorrowStats> BookManager::getTopBorrowedBooks() {
@@ -244,6 +290,7 @@ void BookManager::loadUsers() {
                         record.bookName = recordItem["bookName"];
                         record.borrowDate = recordItem["borrowDate"];
                         record.returnDate = recordItem.contains("returnDate") ? recordItem["returnDate"] : "";
+                        record.expectedReturnDate = recordItem.contains("expectedReturnDate") ? recordItem["expectedReturnDate"] : "";
                         record.status = recordItem["status"];
                         user.borrowRecords.push_back(record);
                     }
@@ -278,6 +325,7 @@ void BookManager::saveUsers() {
                 recordJson["bookName"] = record.bookName;
                 recordJson["borrowDate"] = record.borrowDate;
                 recordJson["returnDate"] = record.returnDate;
+                recordJson["expectedReturnDate"] = record.expectedReturnDate;
                 recordJson["status"] = record.status;
                 recordsJson.push_back(recordJson);
             }
@@ -352,6 +400,26 @@ string BookManager::getCurrentDate() {
             1900 + ltm->tm_year, 
             1 + ltm->tm_mon, 
             ltm->tm_mday);
+    return string(buffer);
+}
+
+// 计算指定日期加上若干天后的日期字符串
+string BookManager::calculateExpectedReturnDate(const string& borrowDate, int days) {
+    tm tm_borrow = {0};
+    sscanf(borrowDate.c_str(), "%d-%d-%d", &tm_borrow.tm_year, &tm_borrow.tm_mon, &tm_borrow.tm_mday);
+    
+    tm_borrow.tm_year -= 1900;
+    tm_borrow.tm_mon -= 1;
+    
+    time_t t_borrow = mktime(&tm_borrow);
+    time_t t_expected = t_borrow + (days * 24 * 60 * 60);
+    
+    tm* tm_expected = localtime(&t_expected);
+    char buffer[11];
+    sprintf(buffer, "%d-%02d-%02d", 
+            1900 + tm_expected->tm_year, 
+            1 + tm_expected->tm_mon, 
+            tm_expected->tm_mday);
     return string(buffer);
 }
 
@@ -626,12 +694,12 @@ void BookManager::checkOverdueBooks(const string& username) {
     for (BorrowRecord& record : user->borrowRecords) {
         if (record.status == "已借阅") {
             int daysDiff = getDaysDiff(record.borrowDate, currentDate);
-            int daysLeft = 30 - daysDiff;
+            int daysLeft = defaultBorrowDays - daysDiff;
             
             if (daysLeft < 0) {
                 cout << "提醒：图书\"" << record.bookName << "\"已逾期" << abs(daysLeft) << "天！请尽快归还。" << endl;
                 hasReminder = true;
-            } else if (daysLeft <= 30) {
+            } else if (daysLeft <= defaultBorrowDays) {
                 cout << "提醒：图书\"" << record.bookName << "\"还有" << daysLeft << "天到期，请及时归还。" << endl;
                 hasReminder = true;
             }
@@ -656,11 +724,26 @@ void BookManager::queryBorrowInfo(const string& username) {
     }
     
     cout << "\n=== 借阅信息查询结果 ===" << endl;
+    string currentDate = getCurrentDate();
     for (const BorrowRecord& record : user->borrowRecords) {
         cout << "图书名称：" << record.bookName << endl;
         cout << "借阅日期：" << record.borrowDate << endl;
+        cout << "预计归还日期：" << (record.expectedReturnDate.empty() ? "未设置" : record.expectedReturnDate) << endl;
         cout << "归还日期：" << (record.returnDate.empty() ? "未归还" : record.returnDate) << endl;
         cout << "当前状态：" << record.status << endl;
+        
+        // 显示到期情况
+        if (record.status == "已借阅") {
+            int daysDiff = getDaysDiff(record.borrowDate, currentDate);
+            int daysLeft = defaultBorrowDays - daysDiff;
+            
+            if (daysLeft < 0) {
+                cout << "到期情况：已逾期" << abs(daysLeft) << "天" << endl;
+            } else {
+                cout << "到期情况：还有" << daysLeft << "天到期" << endl;
+            }
+        }
+        
         cout << "---------------------" << endl;
     }
 }
@@ -702,6 +785,7 @@ bool BookManager::borrowBook(string username, string bookName) {
     newRecord.bookName = bookName;
     newRecord.borrowDate = getCurrentDate();
     newRecord.returnDate = "";
+    newRecord.expectedReturnDate = calculateExpectedReturnDate(newRecord.borrowDate, defaultBorrowDays);
     newRecord.status = "已借阅";
     user->borrowRecords.push_back(newRecord);
     
@@ -713,6 +797,7 @@ bool BookManager::borrowBook(string username, string bookName) {
     saveBooks();
     
     cout << "图书借阅成功！" << endl;
+    cout << "预计归还日期：" << newRecord.expectedReturnDate << endl;
     return true;
 }
 
@@ -749,7 +834,7 @@ bool BookManager::returnBook(string username, string bookName) {
     
     // 检查是否逾期
     int daysDiff = getDaysDiff(recordToReturn->borrowDate, recordToReturn->returnDate);
-    if (daysDiff > 30) {
+    if (daysDiff > defaultBorrowDays) {
         recordToReturn->status = "逾期";
     } else {
         recordToReturn->status = "已归还";

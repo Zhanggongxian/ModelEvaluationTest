@@ -4,6 +4,7 @@
             {
                 "bookName": "三国演义",
                 "borrowDate": "2025-12-04",
+                "expectedReturnDate": "",
                 "returnDate": "",
                 "status": "已借阅"
             }
@@ -16,36 +17,56 @@
             {
                 "bookName": "三国",
                 "borrowDate": "2025-12-03",
+                "expectedReturnDate": "",
                 "returnDate": "2025-12-04",
                 "status": "已归还"
             },
             {
                 "bookName": "三国演义",
                 "borrowDate": "2025-12-03",
+                "expectedReturnDate": "",
                 "returnDate": "2025-12-04",
                 "status": "已归还"
             },
             {
                 "bookName": "西游记",
                 "borrowDate": "2025-12-04",
+                "expectedReturnDate": "",
                 "returnDate": "2025-12-04",
                 "status": "已归还"
             },
             {
                 "bookName": "测试",
                 "borrowDate": "2025-12-04",
+                "expectedReturnDate": "",
                 "returnDate": "2025-12-04",
                 "status": "已归还"
             },
             {
                 "bookName": "测试",
                 "borrowDate": "2025-12-04",
+                "expectedReturnDate": "",
+                "returnDate": "2025-12-05",
+                "status": "已归还"
+            },
+            {
+                "bookName": "测试",
+                "borrowDate": "2025-12-04",
+                "expectedReturnDate": "",
+                "returnDate": "2025-12-05",
+                "status": "已归还"
+            },
+            {
+                "bookName": "三国",
+                "borrowDate": "2025-12-05",
+                "expectedReturnDate": "2026-01-04",
                 "returnDate": "",
                 "status": "已借阅"
             },
             {
                 "bookName": "测试",
-                "borrowDate": "2025-12-04",
+                "borrowDate": "2025-12-05",
+                "expectedReturnDate": "2025-12-16",
                 "returnDate": "",
                 "status": "已借阅"
             }
