@@ -1,0 +1,93 @@
+[
+    {
+        "author": "曹雪芹",
+        "category": "文学",
+        "isbn": "000000",
+        "name": "红楼梦",
+        "stock": 10
+    },
+    {
+        "author": "罗贯中",
+        "category": "文学",
+        "isbn": "000000",
+        "name": "三国演义",
+        "stock": 14
+    },
+    {
+        "author": "施耐庵",
+        "category": "文学",
+        "isbn": "000000",
+        "name": "水浒传",
+        "stock": 12
+    },
+    {
+        "author": "吴承恩",
+        "category": "文学",
+        "isbn": "000000",
+        "name": "西游记",
+        "stock": 8
+    },
+    {
+        "author": "孔子弟子及再传弟子",
+        "category": "文学",
+        "isbn": "000000",
+        "name": "论语",
+        "stock": 20
+    },
+    {
+        "author": "F. Scott Fitzgerald",
+        "category": "其他",
+        "isbn": "000000",
+        "name": "The Great Gatsby",
+        "stock": 5
+    },
+    {
+        "author": "George Orwell",
+        "category": "其他",
+        "isbn": "000000",
+        "name": "1984",
+        "stock": 8
+    },
+    {
+        "author": "Jane Austen",
+        "category": "科技",
+        "isbn": "000000",
+        "name": "Pride and Prejudice",
+        "stock": 6
+    },
+    {
+        "author": "J.D. Salinger",
+        "category": "其他",
+        "isbn": "000000",
+        "name": "The Catcher in the Rye",
+        "stock": 7
+    },
+    {
+        "author": "sx",
+        "category": "其他",
+        "isbn": "000000",
+        "name": "sx",
+        "stock": 1000
+    },
+    {
+        "author": "张功贤",
+        "category": "其他",
+        "isbn": "000000",
+        "name": "三国",
+        "stock": 997
+    },
+    {
+        "author": "测试",
+        "category": "其他",
+        "isbn": "000000",
+        "name": "测试",
+        "stock": 1
+    },
+    {
+        "author": "测试",
+        "category": "其他",
+        "isbn": "111111",
+        "name": "测试",
+        "stock": 10
+    }
+]
