@@ -32,6 +32,12 @@ public:
     void showAllBooks();
     void saveToFile();
     
+    // 设置图书库存预警阈值
+    bool setBookAlertThreshold(const std::string& bookName, int threshold);
+    
+    // 获取需要补货的图书列表
+    std::vector<Book> getBooksNeedingRestock();
+    
     // 分类管理相关方法
     void addCategory(const std::string& categoryName);
     bool updateCategory(const std::string& oldName, const std::string& newName);

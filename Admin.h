@@ -30,5 +30,11 @@ public:
     
     // 获取默认借阅天数
     int getDefaultBorrowDays() const;
+    
+    // 设置图书库存预警阈值
+    void setBookAlertThreshold();
+    
+    // 显示补货提醒
+    void showRestockAlert() const;
 };
 

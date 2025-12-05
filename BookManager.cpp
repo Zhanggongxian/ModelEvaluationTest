@@ -54,6 +54,12 @@ void BookManager::loadFromFile() {
                 book.category = "文学"; // 默认分类为文学
             }
             book.stock = item["stock"];
+            // 加载预警阈值，如果没有则设置为默认值5
+            if (item.contains("alertThreshold")) {
+                book.alertThreshold = item["alertThreshold"];
+            } else {
+                book.alertThreshold = 5; // 默认预警阈值为5
+            }
             books.push_back(book);
         }
         
@@ -82,6 +88,7 @@ void BookManager::saveToFile() {
             bookJson["isbn"] = book.isbn;
             bookJson["category"] = book.category;
             bookJson["stock"] = book.stock;
+            bookJson["alertThreshold"] = book.alertThreshold; // 保存预警阈值
             j.push_back(bookJson);
         }
         
@@ -175,6 +182,34 @@ bool BookManager::deleteBook(const std::string& bookName) {
     books.erase(books.begin() + index);
     cout << "成功删除图书《" << bookName << "》！" << endl;
     return true;
+}
+
+bool BookManager::setBookAlertThreshold(const std::string& bookName, int threshold) {
+    int index = findBookIndexByName(bookName);
+    if (index == -1) {
+        cout << "图书《" << bookName << "》不存在！" << endl;
+        return false;
+    }
+    
+    if (threshold < 0) {
+        cout << "预警阈值不能为负数！" << endl;
+        return false;
+    }
+    
+    books[index].alertThreshold = threshold;
+    saveToFile();
+    cout << "成功设置《" << bookName << "》的库存预警阈值为" << threshold << "本！" << endl;
+    return true;
+}
+
+std::vector<Book> BookManager::getBooksNeedingRestock() {
+    std::vector<Book> restockBooks;
+    for (const auto& book : books) {
+        if (book.stock < book.alertThreshold) {
+            restockBooks.push_back(book);
+        }
+    }
+    return restockBooks;
 }
 
 bool BookManager::updateBook(const std::string& bookName, const std::string& newAuthor, const std::string& newISBN, const std::string& newCategory, int newStock) {
@@ -298,15 +333,15 @@ void BookManager::showAllBooks() {
         return;
     }
     
-    cout << "=============================== 图书列表 ===============================" << endl;
-    cout << setw(30) << left << "书名" << setw(20) << left << "作者" << setw(15) << left << "ISBN" << setw(15) << left << "分类" << setw(10) << right << "库存" << endl;
-    cout << "-----------------------------------------------------------------------" << endl;
+    cout << "======================================== 图书列表 ========================================" << endl;
+    cout << setw(30) << left << "书名" << setw(20) << left << "作者" << setw(15) << left << "ISBN" << setw(15) << left << "分类" << setw(10) << right << "库存" << setw(15) << right << "预警阈值" << endl;
+    cout << "-----------------------------------------------------------------------------------------" << endl;
     
     for (const auto& book : books) {
-        cout << setw(30) << left << book.name << setw(20) << left << book.author << setw(15) << left << book.isbn << setw(15) << left << book.category << setw(10) << right << book.stock << endl;
+        cout << setw(30) << left << book.name << setw(20) << left << book.author << setw(15) << left << book.isbn << setw(15) << left << book.category << setw(10) << right << book.stock << setw(15) << right << book.alertThreshold << endl;
     }
     
-    cout << "=============================== 共 " << books.size() << " 本图书 ===============================" << endl;
+    cout << "======================================== 共 " << books.size() << " 本图书 ========================================" << endl;
 }
 
 void BookManager::updateBooksCategory(const std::string& oldCategory, const std::string& newCategory) {

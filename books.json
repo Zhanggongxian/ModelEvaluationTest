@@ -1,5 +1,6 @@
 [
     {
+        "alertThreshold": 5,
         "author": "刘慈欣",
         "category": "文学",
         "isbn": "1000001",
@@ -7,6 +8,7 @@
         "stock": 48
     },
     {
+        "alertThreshold": 5,
         "author": "余华",
         "category": "文学",
         "isbn": "1000002",
@@ -14,6 +16,7 @@
         "stock": 30
     },
     {
+        "alertThreshold": 5,
         "author": "加西亚·马尔克斯",
         "category": "文学",
         "isbn": "1000003",
@@ -21,6 +24,7 @@
         "stock": 25
     },
     {
+        "alertThreshold": 5,
         "author": "钱钟书",
         "category": "文学",
         "isbn": "1000004",
@@ -28,6 +32,7 @@
         "stock": 40
     },
     {
+        "alertThreshold": 5,
         "author": "路遥",
         "category": "文学",
         "isbn": "1000005",
@@ -35,6 +40,7 @@
         "stock": 35
     },
     {
+        "alertThreshold": 5,
         "author": "曹雪芹",
         "category": "文学",
         "isbn": "1000006",
@@ -42,6 +48,7 @@
         "stock": 45
     },
     {
+        "alertThreshold": 5,
         "author": "张功贤",
         "category": "历史",
         "isbn": "100000",
@@ -49,6 +56,7 @@
         "stock": 101
     },
     {
+        "alertThreshold": 5,
         "author": "Harper Lee",
         "category": "文学",
         "isbn": "1000008",
@@ -56,6 +64,7 @@
         "stock": 20
     },
     {
+        "alertThreshold": 5,
         "author": "George Orwell",
         "category": "文学",
         "isbn": "1000009",
@@ -63,6 +72,7 @@
         "stock": 30
     },
     {
+        "alertThreshold": 5,
         "author": "Jane Austen",
         "category": "文学",
         "isbn": "10000010",
@@ -70,6 +80,7 @@
         "stock": 28
     },
     {
+        "alertThreshold": 5,
         "author": "F. Scott Fitzgerald",
         "category": "文学",
         "isbn": "10000011",
@@ -77,6 +88,7 @@
         "stock": 22
     },
     {
+        "alertThreshold": 5,
         "author": "J.D. Salinger",
         "category": "文学",
         "isbn": "10000012",
@@ -84,6 +96,7 @@
         "stock": 18
     },
     {
+        "alertThreshold": 3,
         "author": "测试",
         "category": "文学",
         "isbn": "10000013",
@@ -91,6 +104,7 @@
         "stock": 999
     },
     {
+        "alertThreshold": 5,
         "author": "测试",
         "category": "文学",
         "isbn": "10000014",
@@ -98,6 +112,7 @@
         "stock": 2
     },
     {
+        "alertThreshold": 5,
         "author": "测试",
         "category": "文学",
         "isbn": "10000015",
@@ -105,6 +120,7 @@
         "stock": 10
     },
     {
+        "alertThreshold": 5,
         "author": "测试",
         "category": "文学",
         "isbn": "999999",
@@ -112,6 +128,7 @@
         "stock": 10
     },
     {
+        "alertThreshold": 5,
         "author": "测试",
         "category": "文学",
         "isbn": "000000",
@@ -119,6 +136,7 @@
         "stock": 1
     },
     {
+        "alertThreshold": 5,
         "author": "",
         "category": "文学",
         "isbn": "111111",
