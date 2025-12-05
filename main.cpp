@@ -68,15 +68,16 @@ int main() {
                             cout << "3. 新增图书" << endl;
                             cout << "4. 删除图书" << endl;
                             cout << "5. 修改图书信息" << endl;
-                            cout << "6. 查看用户信息" << endl;
-                            cout << "7. 查询借阅信息" << endl;
-                            cout << "8. 借阅统计" << endl;
+                            cout << "6. 图书分类管理" << endl;
+                            cout << "7. 查看用户信息" << endl;
+                            cout << "8. 查询借阅信息" << endl;
+                            cout << "9. 借阅统计" << endl;
                             cout << "0. 退出登录" << endl;
                             cout << "=========================================" << endl;
                             cout << "请输入操作选项: ";
                             
                             // 验证用户输入是否为整数
-                            while (!(cin >> choice) || choice < 0 || choice > 8) {
+                            while (!(cin >> choice) || choice < 0 || choice > 9) {
                                 cin.clear();
                                 cin.ignore(numeric_limits<streamsize>::max(), '\n');
                                 cout << "错误：请输入有效的选项: ";
@@ -104,14 +105,18 @@ int main() {
                                     system.updateBook();
                                     break;
                                 case 6:
+                                    cout << "\n--- 图书分类管理 ---" << endl;
+                                    system.manageCategories();
+                                    break;
+                                case 7:
                                     cout << "\n--- 查看用户信息 ---" << endl;
                                     system.showUserInfo();
                                     break;
-                                case 7:
+                                case 8:
                                     cout << "\n--- 查询借阅信息 ---" << endl;
                                     system.showUserInfo();
                                     break;
-                                case 8:
+                                case 9:
                                     cout << "\n--- 借阅统计 ---" << endl;
                                     system.showBorrowStatistics();
                                     break;

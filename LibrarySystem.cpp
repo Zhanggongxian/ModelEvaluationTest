@@ -111,6 +111,19 @@ void LibrarySystem::loadBooks() {
             pos++;
         }
 
+        // 解析category字段
+        string category = "";
+        size_t categoryPos = content.find("\"category\":", pos);
+        if (categoryPos != string::npos) {
+            pos = categoryPos + 11; // 跳过"category":
+            while (pos < content.size() && content[pos] != '"') pos++;
+            if (pos < content.size()) pos++;
+            start = pos;
+            while (pos < content.size() && content[pos] != '"') pos++;
+            category = content.substr(start, pos - start);
+            pos++;
+        }
+
         // 解析stock字段
         size_t stockPos = content.find("\"stock\":", pos);
         if (stockPos == string::npos) break;
@@ -135,7 +148,7 @@ void LibrarySystem::loadBooks() {
             }
         }
 
-        books.emplace_back(name, author, isbn, stock);
+        books.emplace_back(name, author, isbn, stock, category);
         books.back().borrowedCount = borrowedCount;
 
         // 查找下一个}
@@ -165,6 +178,7 @@ void LibrarySystem::saveBooks() {
         file << "    \"name\": \"" << book.name << "\"," << endl;
         file << "    \"author\": \"" << book.author << "\"," << endl;
         file << "    \"isbn\": \"" << book.isbn << "\"," << endl;
+        file << "    \"category\": \"" << book.category << "\"," << endl;
         file << "    \"stock\": " << book.stock << "," << endl;
         file << "    \"borrowedCount\": " << book.borrowedCount << endl;
         file << "  }";
@@ -380,28 +394,28 @@ void LibrarySystem::saveUsers() {
 // 创建默认中英文图书
 void LibrarySystem::createDefaultBooks() {
     // 中文经典书籍
-    books.emplace_back("西游记", "吴承恩", "100001", 10);
-    books.emplace_back("红楼梦", "曹雪芹", "100002", 8);
-    books.emplace_back("三国演义", "罗贯中", "100003", 15);
-    books.emplace_back("水浒传", "施耐庵", "100004", 12);
-    books.emplace_back("儒林外史", "吴敬梓", "100005", 5);
-    books.emplace_back("聊斋志异", "蒲松龄", "100006", 7);
-    books.emplace_back("论语", "孔子及其弟子", "100007", 20);
-    books.emplace_back("道德经", "老子", "100008", 18);
-    books.emplace_back("唐诗三百首", "蘅塘退士", "100009", 12);
-    books.emplace_back("宋词选", "胡云翼", "100010", 10);
+    books.emplace_back("西游记", "吴承恩", "100001", 10, "古典文学");
+    books.emplace_back("红楼梦", "曹雪芹", "100002", 8, "古典文学");
+    books.emplace_back("三国演义", "罗贯中", "100003", 15, "历史小说");
+    books.emplace_back("水浒传", "施耐庵", "100004", 12, "历史小说");
+    books.emplace_back("儒林外史", "吴敬梓", "100005", 5, "讽刺小说");
+    books.emplace_back("聊斋志异", "蒲松龄", "100006", 7, "志怪小说");
+    books.emplace_back("论语", "孔子及其弟子", "100007", 20, "哲学");
+    books.emplace_back("道德经", "老子", "100008", 18, "哲学");
+    books.emplace_back("唐诗三百首", "蘅塘退士", "100009", 12, "诗歌");
+    books.emplace_back("宋词选", "胡云翼", "100010", 10, "诗歌");
     
     // 英文经典书籍
-    books.emplace_back("Pride and Prejudice", "Jane Austen", "200001", 15);
-    books.emplace_back("To Kill a Mockingbird", "Harper Lee", "200002", 12);
-    books.emplace_back("1984", "George Orwell", "200003", 18);
-    books.emplace_back("The Great Gatsby", "F. Scott Fitzgerald", "200004", 10);
-    books.emplace_back("The Catcher in the Rye", "J.D. Salinger", "200005", 14);
-    books.emplace_back("Harry Potter and the Philosopher's Stone", "J.K. Rowling", "200006", 25);
-    books.emplace_back("The Lord of the Rings", "J.R.R. Tolkien", "200007", 18);
-    books.emplace_back("The Hobbit", "J.R.R. Tolkien", "200008", 15);
-    books.emplace_back("Wuthering Heights", "Emily Brontë", "200009", 12);
-    books.emplace_back("Jane Eyre", "Charlotte Brontë", "200010", 14);
+    books.emplace_back("Pride and Prejudice", "Jane Austen", "200001", 15, "爱情小说");
+    books.emplace_back("To Kill a Mockingbird", "Harper Lee", "200002", 12, "社会小说");
+    books.emplace_back("1984", "George Orwell", "200003", 18, "科幻小说");
+    books.emplace_back("The Great Gatsby", "F. Scott Fitzgerald", "200004", 10, "美国文学");
+    books.emplace_back("The Catcher in the Rye", "J.D. Salinger", "200005", 14, "成长小说");
+    books.emplace_back("Harry Potter and the Philosopher's Stone", "J.K. Rowling", "200006", 25, "奇幻小说");
+    books.emplace_back("The Lord of the Rings", "J.R.R. Tolkien", "200007", 18, "奇幻小说");
+    books.emplace_back("The Hobbit", "J.R.R. Tolkien", "200008", 15, "奇幻小说");
+    books.emplace_back("Wuthering Heights", "Emily Brontë", "200009", 12, "哥特小说");
+    books.emplace_back("Jane Eyre", "Charlotte Brontë", "200010", 14, "爱情小说");
     
     saveBooks();
 }
@@ -427,6 +441,7 @@ bool LibrarySystem::usernameExists(const string& username) {
 }
 
 LibrarySystem::LibrarySystem() : currentUser(nullptr) {
+    loadCategories();
     loadBooks();
     loadUsers();
 }
@@ -522,7 +537,7 @@ void LibrarySystem::addBook() {
         return;
     }
 
-    string name, author, isbn;
+    string name, author, isbn, category;
     int stock;
 
     cout << "请输入图书名称: ";
@@ -545,12 +560,45 @@ void LibrarySystem::addBook() {
         }
     }
 
+    // 输入分类
+    while (true) {
+        cout << "\n当前分类列表：" << endl;
+        showCategories();
+        cout << "\n请选择分类（输入分类名称或编号）: ";
+        getline(cin, category);
+        
+        // 验证分类不能为空
+        if (category.empty()) {
+            cout << "错误：分类不能为空，请重新输入！" << endl;
+            continue;
+        }
+        
+        // 检查是否是数字（编号选择）
+        if (all_of(category.begin(), category.end(), ::isdigit)) {
+            int choice = stoi(category);
+            if (choice >= 1 && choice <= static_cast<int>(categories.size())) {
+                category = categories[choice - 1];
+                break;
+            } else {
+                cout << "错误：无效的分类编号，请重新输入！" << endl;
+                continue;
+            }
+        }
+        
+        // 检查分类是否存在
+        if (categoryExists(category)) {
+            break;
+        } else {
+            cout << "错误：该分类不存在，请重新输入！" << endl;
+        }
+    }
+
     cout << "请输入库存数量: ";
     while (!(cin >> stock) || !validateIntegerInput(stock) || stock < 0) {
         cout << "错误：库存数量必须为非负整数，请重新输入: ";
     }
 
-    books.emplace_back(name, author, isbn, stock);
+    books.emplace_back(name, author, isbn, stock, category);
     saveBooks();
     cout << "图书添加成功！" << endl;
 }
@@ -608,11 +656,11 @@ void LibrarySystem::updateBook() {
     });
 
     if (it != books.end()) {
-        string newName, newAuthor, newISBN;
+        string newName, newAuthor, newISBN, newCategory;
         int newStock;
 
         cout << "当前图书信息: ";
-        cout << "名称: " << it->name << ", 作者: " << it->author << ", ISBN: " << it->isbn << ", 库存: " << it->stock << endl;
+        cout << "名称: " << it->name << ", 作者: " << it->author << ", ISBN: " << it->isbn << ", 分类: " << it->category << ", 库存: " << it->stock << endl;
 
         cout << "请输入新的图书名称(回车跳过): ";
         getline(cin, newName);
@@ -645,6 +693,30 @@ void LibrarySystem::updateBook() {
             it->isbn = newISBN;
         }
 
+        // 修改分类
+        cout << "请输入新的分类（回车跳过）: ";
+        getline(cin, newCategory);
+        if (!newCategory.empty()) {
+            // 检查是否是数字（编号选择）
+            if (all_of(newCategory.begin(), newCategory.end(), ::isdigit)) {
+                int choice = stoi(newCategory);
+                if (choice >= 1 && choice <= static_cast<int>(categories.size())) {
+                    it->category = categories[choice - 1];
+                } else {
+                    cout << "错误：无效的分类编号，修改失败！" << endl;
+                    return;
+                }
+            } else {
+                // 检查分类是否存在
+                if (categoryExists(newCategory)) {
+                    it->category = newCategory;
+                } else {
+                    cout << "错误：该分类不存在，修改失败！" << endl;
+                    return;
+                }
+            }
+        }
+
         cout << "请输入新的库存数量(-1跳过): ";
         while (!(cin >> newStock) || !validateIntegerInput(newStock) || (newStock != -1 && newStock < 0)) {
             cout << "错误：库存数量必须为非负整数(-1表示跳过)，请重新输入: ";
@@ -671,11 +743,12 @@ void LibrarySystem::searchBook() {
     cout << "请选择查询类型: " << endl;
     cout << "1. 书名/作者模糊查询" << endl;
     cout << "2. ISBN精确查询" << endl;
-    cout << "请输入选项 (1-2): ";
-    while (!(cin >> searchType) || searchType < 1 || searchType > 2) {
+    cout << "3. 按分类筛选" << endl;
+    cout << "请输入选项 (1-3): ";
+    while (!(cin >> searchType) || searchType < 1 || searchType > 3) {
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "错误：请输入有效的选项 (1-2): ";
+        cout << "错误：请输入有效的选项 (1-3): ";
     }
 
     bool found = false;
@@ -688,7 +761,7 @@ void LibrarySystem::searchBook() {
         for (const auto& book : books) {
             // 模糊查询：书名或作者包含关键词
             if (book.name.find(keyword) != string::npos || book.author.find(keyword) != string::npos) {
-                cout << "找到图书: 名称: " << book.name << ", 作者: " << book.author << ", ISBN: " << book.isbn << ", 库存: " << book.stock << endl;
+                cout << "找到图书: 名称: " << book.name << ", 作者: " << book.author << ", ISBN: " << book.isbn << ", 分类: " << book.category << ", 库存: " << book.stock << endl;
                 found = true;
             }
         }
@@ -706,9 +779,31 @@ void LibrarySystem::searchBook() {
         for (const auto& book : books) {
             // 精确查询：ISBN完全匹配
             if (book.isbn == isbn) {
-                cout << "找到图书: 名称: " << book.name << ", 作者: " << book.author << ", ISBN: " << book.isbn << ", 库存: " << book.stock << endl;
+                cout << "找到图书: 名称: " << book.name << ", 作者: " << book.author << ", ISBN: " << book.isbn << ", 分类: " << book.category << ", 库存: " << book.stock << endl;
                 found = true;
                 break; // ISBN唯一，找到后可退出循环
+            }
+        }
+    } else if (searchType == 3) {
+        // 按分类筛选
+        cout << "\n当前可用分类列表:" << endl;
+        showCategories();
+        
+        string category;
+        cout << "\n请输入要查询的分类名称（支持模糊匹配）: ";
+        cin.ignore();
+        getline(cin, category);
+
+        if (category.empty()) {
+            cout << "错误：分类名称不能为空！" << endl;
+            return;
+        }
+
+        for (const auto& book : books) {
+            // 模糊匹配分类名称
+            if (book.category.find(category) != string::npos) {
+                cout << "找到图书: 名称: " << book.name << ", 作者: " << book.author << ", ISBN: " << book.isbn << ", 分类: " << book.category << ", 库存: " << book.stock << endl;
+                found = true;
             }
         }
     }
@@ -732,7 +827,7 @@ void LibrarySystem::showAllBooks() {
 
     cout << "图书列表: " << endl;
     for (const auto& book : books) {
-        cout << "名称: " << book.name << ", 作者: " << book.author << ", ISBN: " << book.isbn << ", 库存: " << book.stock << endl;
+        cout << "名称: " << book.name << ", 作者: " << book.author << ", ISBN: " << book.isbn << ", 分类: " << book.category << ", 库存: " << book.stock << endl;
     }
 }
 
@@ -991,4 +1086,238 @@ void LibrarySystem::showBorrowStatistics() {
     }
 
     cout << "=========================================" << endl;
+}
+
+// 从文件加载分类数据
+void LibrarySystem::loadCategories() {
+    ifstream file(CATEGORIES_FILE);
+    if (!file.is_open()) {
+        // 如果文件不存在，创建默认分类
+        createDefaultCategories();
+        return;
+    }
+
+    string content((istreambuf_iterator<char>(file)), istreambuf_iterator<char>());
+    file.close();
+
+    if (content.empty()) {
+        createDefaultCategories();
+        return;
+    }
+
+    // 解析JSON格式的数据
+    size_t pos = 0;
+    // 跳过UTF-8 BOM
+    if (content.size() >= 3 && 
+        static_cast<unsigned char>(content[0]) == 0xEF && 
+        static_cast<unsigned char>(content[1]) == 0xBB && 
+        static_cast<unsigned char>(content[2]) == 0xBF) {
+        pos += 3;
+    }
+    // 跳过开头的[
+    if (pos < content.size() && content[pos] == '[') pos++;
+
+    while (pos < content.size()) {
+        // 查找{
+        if (content[pos] == '{') pos++;
+        else if (isspace(content[pos])) pos++;
+        else break;
+
+        string category;
+
+        // 解析category字段
+        size_t categoryPos = content.find("\"category\":", pos);
+        if (categoryPos == string::npos) break;
+        pos = categoryPos + 11; // 跳过"category":
+        while (pos < content.size() && content[pos] != '"') pos++;
+        if (pos < content.size()) pos++;
+        size_t start = pos;
+        while (pos < content.size() && content[pos] != '"') pos++;
+        category = content.substr(start, pos - start);
+        pos++;
+
+        categories.push_back(category);
+
+        // 查找下一个}
+        while (pos < content.size() && content[pos] != '}') pos++;
+        if (pos < content.size()) pos++;
+
+        // 查找逗号或]
+        while (pos < content.size() && content[pos] != ',' && content[pos] != ']') pos++;
+        if (pos < content.size() && content[pos] == ',') pos++;
+    }
+}
+
+// 保存分类数据到文件
+void LibrarySystem::saveCategories() {
+    ofstream file(CATEGORIES_FILE, ios::binary);
+    if (!file.is_open()) {
+        cout << "保存分类文件失败！" << endl;
+        return;
+    }
+    // 写入UTF-8 BOM
+    file << static_cast<char>(0xEF) << static_cast<char>(0xBB) << static_cast<char>(0xBF);
+
+    file << "[\n";
+    for (size_t i = 0; i < categories.size(); ++i) {
+        const auto& category = categories[i];
+        file << "  {" << endl;
+        file << "    \"category\": \"" << category << "\"" << endl;
+        file << "  }";
+        if (i != categories.size() - 1) {
+            file << ",";
+        }
+        file << "\n";
+    }
+    file << "]" << endl;
+
+    file.close();
+}
+
+// 创建默认分类
+void LibrarySystem::createDefaultCategories() {
+    categories = {
+        "文学", "历史", "科学", "技术", "艺术", "哲学", "教育", "经济", "法律", "医学"
+    };
+    saveCategories();
+}
+
+// 检查分类是否已存在
+bool LibrarySystem::categoryExists(const std::string& category) {
+    return find(categories.begin(), categories.end(), category) != categories.end();
+}
+
+// 显示分类列表
+void LibrarySystem::showCategories() {
+    if (categories.empty()) {
+        cout << "暂无分类信息" << endl;
+        return;
+    }
+
+    cout << "\n当前分类列表：" << endl;
+    for (size_t i = 0; i < categories.size(); ++i) {
+        cout << i + 1 << ". " << categories[i] << endl;
+    }
+}
+
+// 分类管理（管理员功能）
+void LibrarySystem::manageCategories() {
+    if (!currentUser || !currentUser->isAdmin) {
+        cout << "错误：只有管理员才能执行此操作！" << endl;
+        return;
+    }
+
+    bool managing = true;
+    while (managing) {
+        int choice;
+        cout << "\n=========================================" << endl;
+        cout << "                分类管理                " << endl;
+        cout << "=========================================" << endl;
+        cout << "1. 查看分类列表" << endl;
+        cout << "2. 添加分类" << endl;
+        cout << "3. 修改分类名称" << endl;
+        cout << "0. 返回上级菜单" << endl;
+        cout << "=========================================" << endl;
+        cout << "请输入操作选项: ";
+        
+        while (!(cin >> choice) || choice < 0 || choice > 3) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "错误：请输入有效的选项: ";
+        }
+
+        switch (choice) {
+            case 1:
+                showCategories();
+                break;
+            case 2:
+                addCategory();
+                break;
+            case 3:
+                updateCategory();
+                break;
+            case 0:
+                managing = false;
+                cout << "返回上级菜单..." << endl;
+                break;
+            default:
+                cout << "错误：无效选项，请重新输入！" << endl;
+        }
+        
+        if (choice != 0) {
+            cout << "\n按任意键继续..." << endl;
+            cin.ignore();
+            cin.get();
+        }
+    }
+}
+
+// 添加分类（管理员功能）
+void LibrarySystem::addCategory() {
+    string category;
+    cout << "请输入新分类名称: ";
+    cin.ignore();
+    getline(cin, category);
+
+    // 验证分类名称不能为空
+    if (category.empty()) {
+        cout << "错误：分类不能为空！" << endl;
+        return;
+    }
+
+    // 检查分类是否已存在
+    if (categoryExists(category)) {
+        cout << "错误：该分类已存在！" << endl;
+        return;
+    }
+
+    categories.push_back(category);
+    saveCategories();
+    cout << "分类添加成功！" << endl;
+}
+
+// 修改分类名称（管理员功能）
+void LibrarySystem::updateCategory() {
+    if (categories.empty()) {
+        cout << "暂无分类信息，请先添加分类！" << endl;
+        return;
+    }
+
+    showCategories();
+    
+    int choice;
+    cout << "\n请选择要修改的分类编号: ";
+    while (!(cin >> choice) || choice < 1 || choice > static_cast<int>(categories.size())) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "错误：请输入有效的分类编号: ";
+    }
+
+    string newCategory;
+    cout << "请输入新的分类名称: ";
+    cin.ignore();
+    getline(cin, newCategory);
+
+    // 验证分类名称不能为空
+    if (newCategory.empty()) {
+        cout << "错误：分类不能为空！" << endl;
+        return;
+    }
+
+    // 检查新分类名称是否已存在（排除当前分类）
+    for (size_t i = 0; i < categories.size(); ++i) {
+        if (static_cast<int>(i) != choice - 1 && categories[i] == newCategory) {
+            cout << "错误：该分类名称已存在！" << endl;
+            return;
+        }
+    }
+
+    categories[choice - 1] = newCategory;
+    saveCategories();
+    cout << "分类名称修改成功！" << endl;
+}
+
+// 获取分类列表
+vector<string> LibrarySystem::getCategories() {
+    return categories;
 }
