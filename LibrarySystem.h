@@ -140,6 +140,12 @@ public:
 
     // 获取默认借阅天数
     int getDefaultBorrowDays();
+    
+    // 设置图书库存预警阈值（管理员功能）
+    void setBookAlertThreshold();
+    
+    // 检测库存预警
+    void checkStockAlerts();
 };
 
 #endif // LIBRARYSYSTEM_H

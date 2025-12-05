@@ -58,6 +58,8 @@ int main() {
                     if (system.getCurrentUser()->isAdmin) {
                         // 登录成功，进入管理员菜单
                         bool loggedIn = true;
+                        // 管理员登录后自动检测库存预警
+                        system.checkStockAlerts();
                         while (loggedIn) {
                             int choice;
                             cout << "\n=========================================" << endl;
@@ -73,12 +75,13 @@ int main() {
                             cout << "8. 查询借阅信息" << endl;
                             cout << "9. 借阅统计" << endl;
                             cout << "10. 设置默认借阅天数" << endl;
+                            cout << "11. 设置图书库存预警阈值" << endl;
                             cout << "0. 退出登录" << endl;
                             cout << "=========================================" << endl;
                             cout << "请输入操作选项: ";
                             
                             // 验证用户输入是否为整数
-                            while (!(cin >> choice) || choice < 0 || choice > 10) {
+                            while (!(cin >> choice) || choice < 0 || choice > 11) {
                                 cin.clear();
                                 cin.ignore(numeric_limits<streamsize>::max(), '\n');
                                 cout << "错误：请输入有效的选项: ";
@@ -124,6 +127,10 @@ int main() {
                                 case 10:
                                     cout << "\n--- 设置默认借阅天数 ---" << endl;
                                     system.setDefaultBorrowDays();
+                                    break;
+                                case 11:
+                                    cout << "\n--- 设置图书库存预警阈值 ---" << endl;
+                                    system.setBookAlertThreshold();
                                     break;
                                 case 0:
                                     system.logout();

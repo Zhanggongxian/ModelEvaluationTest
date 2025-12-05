@@ -5,7 +5,8 @@
     "isbn": "100001",
     "category": "古典文学",
     "stock": 9,
-    "borrowedCount": 1
+    "borrowedCount": 1,
+    "alertThreshold": 5
   },
   {
     "name": "红楼梦",
@@ -13,7 +14,8 @@
     "isbn": "100002",
     "category": "古典文学",
     "stock": 7,
-    "borrowedCount": 1
+    "borrowedCount": 1,
+    "alertThreshold": 5
   },
   {
     "name": "三国演义",
@@ -21,7 +23,8 @@
     "isbn": "100003",
     "category": "历史小说",
     "stock": 15,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
   },
   {
     "name": "水浒传",
@@ -29,7 +32,8 @@
     "isbn": "100004",
     "category": "历史小说",
     "stock": 12,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
   },
   {
     "name": "儒林外史",
@@ -37,7 +41,8 @@
     "isbn": "100005",
     "category": "讽刺小说",
     "stock": 5,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
   },
   {
     "name": "聊斋志异",
@@ -45,7 +50,8 @@
     "isbn": "100006",
     "category": "志怪小说",
     "stock": 7,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
   },
   {
     "name": "论语",
@@ -53,7 +59,8 @@
     "isbn": "100007",
     "category": "哲学",
     "stock": 20,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
   },
   {
     "name": "道德经",
@@ -61,7 +68,8 @@
     "isbn": "100008",
     "category": "哲学",
     "stock": 18,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
   },
   {
     "name": "唐诗三百首",
@@ -69,7 +77,8 @@
     "isbn": "100009",
     "category": "诗歌",
     "stock": 12,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
   },
   {
     "name": "宋词选",
@@ -77,7 +86,8 @@
     "isbn": "100010",
     "category": "诗歌",
     "stock": 10,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
   },
   {
     "name": "Pride and Prejudice",
@@ -85,7 +95,8 @@
     "isbn": "200001",
     "category": "爱情小说",
     "stock": 15,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
   },
   {
     "name": "To Kill a Mockingbird",
@@ -93,7 +104,8 @@
     "isbn": "200002",
     "category": "社会小说",
     "stock": 12,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
   },
   {
     "name": "1984",
@@ -101,7 +113,8 @@
     "isbn": "200003",
     "category": "科幻小说",
     "stock": 18,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
   },
   {
     "name": "The Great Gatsby",
@@ -109,7 +122,8 @@
     "isbn": "200004",
     "category": "美国文学",
     "stock": 10,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
   },
   {
     "name": "The Catcher in the Rye",
@@ -117,7 +131,8 @@
     "isbn": "200005",
     "category": "成长小说",
     "stock": 14,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
   },
   {
     "name": "Harry Potter and the Philosopher's Stone",
@@ -125,7 +140,8 @@
     "isbn": "200006",
     "category": "奇幻小说",
     "stock": 25,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
   },
   {
     "name": "The Lord of the Rings",
@@ -133,7 +149,8 @@
     "isbn": "200007",
     "category": "奇幻小说",
     "stock": 18,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
   },
   {
     "name": "The Hobbit",
@@ -141,7 +158,8 @@
     "isbn": "200008",
     "category": "奇幻小说",
     "stock": 15,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
   },
   {
     "name": "Wuthering Heights",
@@ -149,7 +167,8 @@
     "isbn": "200009",
     "category": "哥特小说",
     "stock": 12,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
   },
   {
     "name": "Jane Eyre",
@@ -157,6 +176,16 @@
     "isbn": "200010",
     "category": "爱情小说",
     "stock": 14,
-    "borrowedCount": 0
+    "borrowedCount": 0,
+    "alertThreshold": 5
+  },
+  {
+    "name": "西游记",
+    "author": "张功贤",
+    "isbn": "000098",
+    "category": "文学",
+    "stock": 3,
+    "borrowedCount": 0,
+    "alertThreshold": 5
   }
 ]

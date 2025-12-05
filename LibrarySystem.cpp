@@ -148,8 +148,22 @@ void LibrarySystem::loadBooks() {
             }
         }
 
+        // 解析alertThreshold字段
+        int alertThreshold = 5; // 默认值为5
+        size_t alertThresholdPos = content.find("\"alertThreshold\":", pos);
+        if (alertThresholdPos != string::npos) {
+            pos = alertThresholdPos + 18; // 跳过"alertThreshold":
+            while (pos < content.size() && !isdigit(content[pos])) pos++;
+            start = pos;
+            while (pos < content.size() && isdigit(content[pos])) pos++;
+            if (start < pos) {
+                alertThreshold = stoi(content.substr(start, pos - start));
+            }
+        }
+
         books.emplace_back(name, author, isbn, stock, category);
         books.back().borrowedCount = borrowedCount;
+        books.back().alertThreshold = alertThreshold;
 
         // 查找下一个}
         while (pos < content.size() && content[pos] != '}') pos++;
@@ -180,7 +194,8 @@ void LibrarySystem::saveBooks() {
         file << "    \"isbn\": \"" << book.isbn << "\"," << endl;
         file << "    \"category\": \"" << book.category << "\"," << endl;
         file << "    \"stock\": " << book.stock << "," << endl;
-        file << "    \"borrowedCount\": " << book.borrowedCount << endl;
+        file << "    \"borrowedCount\": " << book.borrowedCount << "," << endl;
+        file << "    \"alertThreshold\": " << book.alertThreshold << endl;
         file << "  }";
         if (i != books.size() - 1) {
             file << ",";
@@ -827,7 +842,7 @@ void LibrarySystem::showAllBooks() {
 
     cout << "图书列表: " << endl;
     for (const auto& book : books) {
-        cout << "名称: " << book.name << ", 作者: " << book.author << ", ISBN: " << book.isbn << ", 分类: " << book.category << ", 库存: " << book.stock << endl;
+        cout << "名称: " << book.name << ", 作者: " << book.author << ", ISBN: " << book.isbn << ", 分类: " << book.category << ", 库存: " << book.stock << ", 预警阈值: " << book.alertThreshold << endl;
     }
 }
 
@@ -1297,6 +1312,71 @@ void LibrarySystem::setDefaultBorrowDays() {
 // 获取默认借阅天数
 int LibrarySystem::getDefaultBorrowDays() {
     return defaultBorrowDays;
+}
+
+// 设置图书库存预警阈值（管理员功能）
+void LibrarySystem::setBookAlertThreshold() {
+    if (books.empty()) {
+        cout << "暂无图书数据！" << endl;
+        return;
+    }
+
+    // 显示所有图书列表
+    cout << "=== 图书列表 ===" << endl;
+    for (size_t i = 0; i < books.size(); ++i) {
+        cout << i + 1 << ". " << books[i].name << " (ISBN: " << books[i].isbn << ") - 当前库存: " << books[i].stock << "本, 预警阈值: " << books[i].alertThreshold << "本" << endl;
+    }
+
+    // 选择要设置阈值的图书
+    int choice;
+    cout << "请输入要设置预警阈值的图书编号 (0返回): ";
+    while (!(cin >> choice) || choice < 0 || choice > static_cast<int>(books.size())) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "错误：请输入有效的图书编号: ";
+    }
+
+    if (choice == 0) {
+        return;
+    }
+
+    Book& selectedBook = books[choice - 1];
+    cout << "当前选择: " << selectedBook.name << " (ISBN: " << selectedBook.isbn << ")" << endl;
+    cout << "当前预警阈值: " << selectedBook.alertThreshold << "本" << endl;
+
+    // 输入新的预警阈值
+    int newThreshold;
+    cout << "请输入新的预警阈值 (非负整数): ";
+    while (!(cin >> newThreshold) || newThreshold < 0) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "错误：请输入有效的非负整数: ";
+    }
+
+    selectedBook.alertThreshold = newThreshold;
+    saveBooks();
+    cout << "预警阈值设置成功！新阈值: " << newThreshold << "本" << endl;
+}
+
+// 检测库存预警
+void LibrarySystem::checkStockAlerts() {
+    bool hasAlert = false;
+    cout << "\n=========================================" << endl;
+    cout << "               【补货提醒】               " << endl;
+    cout << "=========================================" << endl;
+
+    for (const auto& book : books) {
+        if (book.stock < book.alertThreshold) {
+            hasAlert = true;
+            cout << "《" << book.name << "》当前库存" << book.stock << "本，低于预警阈值" << book.alertThreshold << "本，请及时补货" << endl;
+        }
+    }
+
+    if (!hasAlert) {
+        cout << "所有图书库存均在预警阈值以上，无需补货" << endl;
+    }
+
+    cout << "=========================================" << endl;
 }
 
 // 显示分类列表

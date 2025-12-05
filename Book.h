@@ -12,9 +12,11 @@ public:
     std::string category; // 图书分类
     int stock;
     int borrowedCount; // 已借阅数量
+    int alertThreshold; // 库存预警阈值，默认值为5
 
-    Book(std::string n, std::string a, std::string i, int s) : name(n), author(a), isbn(i), stock(s), borrowedCount(0), category("未分类") {}
-    Book(std::string n, std::string a, std::string i, int s, std::string c) : name(n), author(a), isbn(i), stock(s), borrowedCount(0), category(c) {}
+    Book(std::string n, std::string a, std::string i, int s) : name(n), author(a), isbn(i), stock(s), borrowedCount(0), category("未分类"), alertThreshold(5) {}
+    Book(std::string n, std::string a, std::string i, int s, std::string c) : name(n), author(a), isbn(i), stock(s), borrowedCount(0), category(c), alertThreshold(5) {}
+    Book(std::string n, std::string a, std::string i, int s, std::string c, int t) : name(n), author(a), isbn(i), stock(s), borrowedCount(0), category(c), alertThreshold(t) {}
 };
 
 #endif // BOOK_H
