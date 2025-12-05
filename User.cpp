@@ -41,8 +41,8 @@ int User::getUnreturnedBookCount() const {
     return count;
 }
 
-void User::addBorrowRecord(const string& bookName, const string& borrowDate) {
-    borrowRecords.emplace_back(bookName, borrowDate);
+void User::addBorrowRecord(const string& bookName, const string& borrowDate, const string& dueDate) {
+    borrowRecords.emplace_back(bookName, borrowDate, dueDate);
 }
 
 bool User::returnBook(const std::string& bookName, const std::string& returnDate) {
@@ -66,18 +66,25 @@ std::vector<BorrowRecord> User::getUnreturnedBooks() const {
     return unreturned;
 }
 
-int User::calculateDaysUntilDue(const std::string& borrowDate) {
-    // 解析借阅日期 (格式: YYYY-MM-DD HH:MM:SS)
-    struct tm borrow_tm = {0};
-    strptime(borrowDate.c_str(), "%Y-%m-%d %H:%M:%S", &borrow_tm);
-    time_t borrow_time = mktime(&borrow_tm);
+int User::calculateDaysUntilDue(const std::string& dueDate) {
+    // 如果dueDate为空，返回一个特殊值表示日期无效
+    if (dueDate.empty()) {
+        return -9999; // 使用-9999表示日期无效
+    }
+    
+    // 解析预计归还日期 (格式: YYYY-MM-DD HH:MM:SS)
+    struct tm due_tm = {0};
+    if (strptime(dueDate.c_str(), "%Y-%m-%d %H:%M:%S", &due_tm) == -1) {
+        return -9999; // 解析失败，返回特殊值
+    }
+    
+    time_t due_time = mktime(&due_tm);
+    if (due_time == -1) {
+        return -9999; // 转换失败，返回特殊值
+    }
     
     // 获取当前时间
     time_t now = time(nullptr);
-    
-    // 计算借阅日期加上30天
-    const int BORROW_DURATION_DAYS = 30;
-    time_t due_time = borrow_time + BORROW_DURATION_DAYS * 24 * 60 * 60;
     
     // 计算剩余天数
     double diff_seconds = difftime(due_time, now);
@@ -96,6 +103,7 @@ json User::toJson() const {
         json r;
         r["bookName"] = record.bookName;
         r["borrowDate"] = record.borrowDate;
+        r["dueDate"] = record.dueDate;
         r["returnDate"] = record.returnDate;
         r["isReturned"] = record.isReturned;
         records.push_back(r);
@@ -115,6 +123,9 @@ User User::fromJson(const json& j) {
             BorrowRecord record;
             record.bookName = recordJson["bookName"];
             record.borrowDate = recordJson["borrowDate"];
+            if (recordJson.contains("dueDate")) {
+                record.dueDate = recordJson["dueDate"];
+            }
             record.returnDate = recordJson["returnDate"];
             record.isReturned = recordJson["isReturned"];
             user.borrowRecords.push_back(record);

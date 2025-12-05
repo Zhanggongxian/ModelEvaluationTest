@@ -4,7 +4,7 @@
         "category": "文学",
         "isbn": "1000001",
         "name": "三体",
-        "stock": 49
+        "stock": 48
     },
     {
         "author": "余华",
@@ -46,7 +46,7 @@
         "category": "历史",
         "isbn": "100000",
         "name": "西游记",
-        "stock": 100
+        "stock": 101
     },
     {
         "author": "Harper Lee",
@@ -116,6 +116,13 @@
         "category": "文学",
         "isbn": "000000",
         "name": "测试",
+        "stock": 1
+    },
+    {
+        "author": "",
+        "category": "文学",
+        "isbn": "111111",
+        "name": "",
         "stock": 1
     }
 ]

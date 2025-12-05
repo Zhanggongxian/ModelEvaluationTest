@@ -3,12 +3,14 @@
 #include <string>
 #include "User.h"
 #include "BookManager.h"
+#include "ConfigManager.h"
 
 class BorrowManager {
 private:
     std::vector<User> users;
     const std::string USER_FILE = "users.json";
     BookManager& bookManager;
+    ConfigManager configManager; // 配置管理器
     User* currentUser; // 当前登录的用户
     
     void loadFromFile();
@@ -53,4 +55,10 @@ public:
         int borrowCount;
     };
     std::vector<TopBook> getTop2BorrowedBooks() const;
+    
+    // 计算预计归还日期
+    std::string calculateDueDate(const std::string& borrowDate) const;
+    
+    // 获取配置管理器
+    ConfigManager& getConfigManager();
 };

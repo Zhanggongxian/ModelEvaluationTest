@@ -71,9 +71,10 @@ void showAdminMenu() {
     cout << "5. 查询图书(支持模糊匹配)" << endl;
     cout << "6. 图书分类管理" << endl;
     cout << "7. 借阅统计(30天Top2)" << endl;
-    cout << "8. 返回主菜单" << endl;
+    cout << "8. 设置默认借阅天数" << endl;
+    cout << "9. 返回主菜单" << endl;
     cout << "====================================" << endl;
-    cout << "请选择操作(1-8): ";
+    cout << "请选择操作(1-9): ";
 }
 
 void showUserMenu() {
@@ -95,7 +96,8 @@ int main() {
     
     BookManager bookManager;
     BorrowManager borrowManager(bookManager);
-    Admin admin;
+    ConfigManager configManager;
+    Admin admin(bookManager, bookManager.getCategoryManager(), borrowManager, configManager);
     string username, password, bookName, author;
     int choice, stock;
     bool isAdminLoggedIn = false;
@@ -140,7 +142,7 @@ int main() {
                             while (!(cin >> choice)) {
                                 cin.clear();
                                 cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                                cout << "输入无效！请输入1-8之间的数字: ";
+                                cout << "输入无效！请输入1-9之间的数字: ";
                             }
                             cin.ignore(numeric_limits<streamsize>::max(), '\n');
                             
@@ -464,12 +466,26 @@ int main() {
                                     break;
                                     
                                 case 8:
+                                    { 
+                                        cout << "\n=== 设置默认借阅天数 ===" << endl;
+                                        cout << "当前默认借阅天数: " << admin.getDefaultBorrowDays() << "天" << endl;
+                                        int newDays = readPositiveInt("请输入新的默认借阅天数: ");
+                                        if (newDays > 0) {
+                                            admin.setDefaultBorrowDays(newDays);
+                                            cout << "默认借阅天数设置成功！" << endl;
+                                        } else {
+                                            cout << "借阅天数必须大于0！" << endl;
+                                        }
+                                    }
+                                    break;
+                                    
+                                case 9:
                                     isAdminLoggedIn = false;
                                     cout << "已退出管理员登录！" << endl;
                                     break;
                                     
                                 default:
-                                    cout << "\n无效的选择！请输入1-8之间的数字。" << endl;
+                                    cout << "\n无效的选择！请输入1-9之间的数字。" << endl;
                                     break;
                             }
                             

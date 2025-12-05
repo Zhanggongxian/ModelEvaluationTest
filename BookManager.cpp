@@ -342,3 +342,7 @@ std::vector<std::string> BookManager::getAllCategories() {
 void BookManager::showAllCategories() {
     categoryManager.showAllCategories();
 }
+
+CategoryManager& BookManager::getCategoryManager() {
+    return categoryManager;
+}

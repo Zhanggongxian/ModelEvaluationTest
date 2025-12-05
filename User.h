@@ -9,12 +9,13 @@ using json = nlohmann::json;
 struct BorrowRecord {
     std::string bookName;
     std::string borrowDate;
+    std::string dueDate; // 预计归还日期
     std::string returnDate;
     bool isReturned; // 标记是否已归还
     
     BorrowRecord() : isReturned(false) {}
-    BorrowRecord(const std::string& book, const std::string& borrow) 
-        : bookName(book), borrowDate(borrow), isReturned(false) {}
+    BorrowRecord(const std::string& book, const std::string& borrow, const std::string& due) 
+        : bookName(book), borrowDate(borrow), dueDate(due), isReturned(false) {}
 };
 
 class User {
@@ -40,7 +41,7 @@ public:
     int getUnreturnedBookCount() const;
     
     // 添加借阅记录
-    void addBorrowRecord(const std::string& bookName, const std::string& borrowDate);
+    void addBorrowRecord(const std::string& bookName, const std::string& borrowDate, const std::string& dueDate);
     
     // 归还图书
     bool returnBook(const std::string& bookName, const std::string& returnDate);

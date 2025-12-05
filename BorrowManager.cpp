@@ -103,8 +103,10 @@ bool BorrowManager::loginUser(const string& username, const string& password) {
     if (!unreturnedBooks.empty()) {
         cout << "\n=== 借阅提醒 ===" << endl;
         for (const auto& record : unreturnedBooks) {
-            int daysRemaining = User::calculateDaysUntilDue(record.borrowDate);
-            if (daysRemaining < 0) {
+            int daysRemaining = User::calculateDaysUntilDue(record.dueDate);
+            if (daysRemaining == -9999) {
+                cout << "⚠️  图书《" << record.bookName << "》日期信息无效，请联系管理员！" << endl;
+            } else if (daysRemaining < 0) {
                 cout << "⚠️  图书《" << record.bookName << "》已逾期 " << -daysRemaining << " 天，请尽快归还！" << endl;
             } else if (daysRemaining <= 3) {
                 cout << "⚠️  图书《" << record.bookName << "》即将到期，还有 " << daysRemaining << " 天！" << endl;
@@ -155,14 +157,20 @@ bool BorrowManager::borrowBook(const string& bookName) {
     // 减少库存
     book->stock--;
     
+    // 获取当前日期
+    string borrowDate = getCurrentDate();
+    // 计算预计归还日期
+    string dueDate = calculateDueDate(borrowDate);
+    
     // 添加借阅记录
-    currentUser->addBorrowRecord(bookName, getCurrentDate());
+    currentUser->addBorrowRecord(bookName, borrowDate, dueDate);
     
     // 保存数据
     bookManager.saveToFile();
     saveToFile();
     
     cout << "成功借阅图书《" << bookName << "》！" << endl;
+    cout << "预计归还日期：" << dueDate << endl;
     cout << "您当前共借阅了 " << (unreturnedCount + 1) << " 本书，还可以借阅 " << (2 - (unreturnedCount + 1)) << " 本。" << endl;
     return true;
 }
@@ -220,8 +228,8 @@ void BorrowManager::viewBorrowRecords() const {
     }
     
     cout << "\n=== 我的借阅记录 ===" << endl;
-    cout << "编号 | 图书名称 | 借阅日期 | 归还日期 | 当前状态 | 到期情况" << endl;
-    cout << "-------------------------------------------------------------" << endl;
+    cout << "编号 | 图书名称 | 借阅日期 | 预计归还日期 | 归还日期 | 当前状态 | 到期情况" << endl;
+    cout << "-----------------------------------------------------------------------------" << endl;
     
     for (size_t i = 0; i < records.size(); ++i) {
         const BorrowRecord& record = records[i];
@@ -229,8 +237,10 @@ void BorrowManager::viewBorrowRecords() const {
         string dueInfo = "";
         
         if (!record.isReturned) {
-            int daysRemaining = User::calculateDaysUntilDue(record.borrowDate);
-            if (daysRemaining < 0) {
+            int daysRemaining = User::calculateDaysUntilDue(record.dueDate);
+            if (daysRemaining == -9999) {
+                dueInfo = "日期无效";
+            } else if (daysRemaining < 0) {
                 dueInfo = "已逾期 " + to_string(-daysRemaining) + " 天";
             } else {
                 dueInfo = "还有 " + to_string(daysRemaining) + " 天到期";
@@ -240,6 +250,7 @@ void BorrowManager::viewBorrowRecords() const {
         cout << i + 1 << " | " 
              << record.bookName << " | " 
              << record.borrowDate << " | " 
+             << record.dueDate << " | " 
              << (record.isReturned ? record.returnDate : "-") << " | " 
              << status << " | " 
              << dueInfo << endl;
@@ -323,4 +334,29 @@ vector<BorrowManager::TopBook> BorrowManager::getTop2BorrowedBooks() const {
     }
     
     return topBooks;
+}
+
+std::string BorrowManager::calculateDueDate(const std::string& borrowDate) const {
+    // 解析借阅日期 (格式: YYYY-MM-DD HH:MM:SS)
+    struct tm borrow_tm = {0};
+    strptime(borrowDate.c_str(), "%Y-%m-%d %H:%M:%S", &borrow_tm);
+    time_t borrow_time = mktime(&borrow_tm);
+    
+    // 获取默认借阅天数
+    int borrowDays = configManager.getDefaultBorrowDays();
+    
+    // 计算预计归还日期
+    time_t due_time = borrow_time + borrowDays * 24 * 60 * 60;
+    
+    // 转换为字符串格式
+    tm localTime;
+    localtime_s(&localTime, &due_time);
+    
+    ostringstream oss;
+    oss << put_time(&localTime, "%Y-%m-%d %H:%M:%S");
+    return oss.str();
+}
+
+ConfigManager& BorrowManager::getConfigManager() {
+    return configManager;
 }

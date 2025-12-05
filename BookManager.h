@@ -38,4 +38,7 @@ public:
     bool categoryExists(const std::string& categoryName);
     std::vector<std::string> getAllCategories();
     void showAllCategories();
+    
+    // 获取分类管理器
+    CategoryManager& getCategoryManager();
 };
