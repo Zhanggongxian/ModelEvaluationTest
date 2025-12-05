@@ -19,7 +19,9 @@ private:
     const std::string BOOKS_FILE = "books.json";
     const std::string USERS_FILE = "users.json";
     const std::string CATEGORIES_FILE = "categories.json";
+    const std::string CONFIG_FILE = "config.json";
     User* currentUser; // 当前登录用户
+    int defaultBorrowDays; // 默认借阅天数
 
     // 验证用户输入是否为整数
     bool validateIntegerInput(int& input);
@@ -65,6 +67,15 @@ private:
 
     // 显示分类列表
     void showCategories();
+
+    // 从文件加载配置
+    void loadConfig();
+
+    // 保存配置到文件
+    void saveConfig();
+
+    // 创建默认配置
+    void createDefaultConfig();
 
 public:
     LibrarySystem();
@@ -123,6 +134,12 @@ public:
 
     // 获取分类列表
     std::vector<std::string> getCategories();
+
+    // 设置默认借阅天数（管理员功能）
+    void setDefaultBorrowDays();
+
+    // 获取默认借阅天数
+    int getDefaultBorrowDays();
 };
 
 #endif // LIBRARYSYSTEM_H

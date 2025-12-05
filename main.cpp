@@ -72,12 +72,13 @@ int main() {
                             cout << "7. 查看用户信息" << endl;
                             cout << "8. 查询借阅信息" << endl;
                             cout << "9. 借阅统计" << endl;
+                            cout << "10. 设置默认借阅天数" << endl;
                             cout << "0. 退出登录" << endl;
                             cout << "=========================================" << endl;
                             cout << "请输入操作选项: ";
                             
                             // 验证用户输入是否为整数
-                            while (!(cin >> choice) || choice < 0 || choice > 9) {
+                            while (!(cin >> choice) || choice < 0 || choice > 10) {
                                 cin.clear();
                                 cin.ignore(numeric_limits<streamsize>::max(), '\n');
                                 cout << "错误：请输入有效的选项: ";
@@ -119,6 +120,10 @@ int main() {
                                 case 9:
                                     cout << "\n--- 借阅统计 ---" << endl;
                                     system.showBorrowStatistics();
+                                    break;
+                                case 10:
+                                    cout << "\n--- 设置默认借阅天数 ---" << endl;
+                                    system.setDefaultBorrowDays();
                                     break;
                                 case 0:
                                     system.logout();

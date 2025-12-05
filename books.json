@@ -4,16 +4,16 @@
     "author": "吴承恩",
     "isbn": "100001",
     "category": "古典文学",
-    "stock": 10,
-    "borrowedCount": 0
+    "stock": 9,
+    "borrowedCount": 1
   },
   {
     "name": "红楼梦",
     "author": "曹雪芹",
     "isbn": "100002",
     "category": "古典文学",
-    "stock": 8,
-    "borrowedCount": 0
+    "stock": 7,
+    "borrowedCount": 1
   },
   {
     "name": "三国演义",

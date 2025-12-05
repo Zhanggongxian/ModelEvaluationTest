@@ -10,10 +10,11 @@ struct BorrowRecord {
     std::string bookName; // 图书名称
     time_t borrowTime; // 借阅时间
     time_t returnTime; // 归还时间（0表示未归还）
+    time_t expectedReturnTime; // 预计归还时间
     bool isReturned; // 是否已归还
 
-    BorrowRecord(std::string name, time_t borrow) : bookName(name), borrowTime(borrow), returnTime(0), isReturned(false) {}
-    BorrowRecord() : bookName(""), borrowTime(-1), returnTime(0), isReturned(true) {}
+    BorrowRecord(std::string name, time_t borrow, time_t expected) : bookName(name), borrowTime(borrow), returnTime(0), expectedReturnTime(expected), isReturned(false) {}
+    BorrowRecord() : bookName(""), borrowTime(-1), returnTime(0), expectedReturnTime(0), isReturned(true) {}
 };
 
 // 用户类

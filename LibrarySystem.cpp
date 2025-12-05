@@ -440,7 +440,8 @@ bool LibrarySystem::usernameExists(const string& username) {
     return false;
 }
 
-LibrarySystem::LibrarySystem() : currentUser(nullptr) {
+LibrarySystem::LibrarySystem() : currentUser(nullptr), defaultBorrowDays(30) {
+    loadConfig();
     loadCategories();
     loadBooks();
     loadUsers();
@@ -488,19 +489,18 @@ bool LibrarySystem::login() {
             // 检查是否有即将到期或已逾期的图书
             bool hasOverdue = false;
             time_t now = time(nullptr);
-            const int BORROW_DAYS = 30;
             const int SECONDS_PER_DAY = 24 * 60 * 60;
 
             cout << "\n--- 借阅提醒 ---" << endl;
             for (const auto& record : user.borrowedBooks) {
                 if (!record.isReturned) {
                     double daysBorrowed = difftime(now, record.borrowTime) / SECONDS_PER_DAY;
-                    int daysRemaining = BORROW_DAYS - static_cast<int>(daysBorrowed);
+                    int daysRemaining = getDefaultBorrowDays() - static_cast<int>(daysBorrowed);
 
                     if (daysRemaining <= 0) {
                         cout << "⚠️ 图书《" << record.bookName << "》已逾期 " << -daysRemaining << " 天，请尽快归还！" << endl;
                         hasOverdue = true;
-                    } else if (daysRemaining <= 30) {
+                    } else if (daysRemaining <= getDefaultBorrowDays()) {
                         cout << "⚠️ 图书《" << record.bookName << "》即将到期，还有 " << daysRemaining << " 天到期，请按时归还！" << endl;
                         hasOverdue = true;
                     }
@@ -896,12 +896,19 @@ void LibrarySystem::borrowBook() {
         it->stock--;
         it->borrowedCount++;
         time_t now = time(nullptr);
-        currentUser->borrowedBooks.emplace_back(it->name, now);
+        time_t expectedReturnTime = now + getDefaultBorrowDays() * 24 * 60 * 60; // 计算预计归还日期
+        currentUser->borrowedBooks.emplace_back(it->name, now, expectedReturnTime);
         
         saveBooks();
         saveUsers();
         cout << "借阅成功！您已借阅图书：" << it->name << endl;
-        cout << "借阅期限为30天，请按时归还。" << endl;
+        cout << "借阅期限为" << getDefaultBorrowDays() << "天，请按时归还。" << endl;
+        
+        // 显示预计归还日期
+        struct tm* expectedTm = localtime(&expectedReturnTime);
+        char expectedDate[20];
+        strftime(expectedDate, sizeof(expectedDate), "%Y-%m-%d %H:%M:%S", expectedTm);
+        cout << "预计归还日期：" << expectedDate << endl;
     } else {
         cout << "未找到该图书！" << endl;
     }
@@ -985,33 +992,50 @@ void LibrarySystem::showUserInfo() {
     cout << "身份: " << (currentUser->isAdmin ? "管理员" : "普通用户") << endl;
 
     // 显示借阅记录
-    cout << "借阅记录: " << endl;
-    if (currentUser->borrowedBooks.empty()) {
-        cout << "  无借阅记录" << endl;
-    } else {
-        for (size_t i = 0; i < currentUser->borrowedBooks.size(); ++i) {
-            const auto& record = currentUser->borrowedBooks[i];
-            cout << i + 1 << ". 图书名称: " << record.bookName << endl;
-            
-            // 借阅日期
-            tm borrowTm;
-            localtime_s(&borrowTm, &record.borrowTime);
-            cout << "   借阅日期: " << borrowTm.tm_year + 1900 << "-" 
-                 << borrowTm.tm_mon + 1 << "-" << borrowTm.tm_mday << endl;
-            
-            // 归还日期
-            if (record.isReturned) {
-                tm returnTm;
-                localtime_s(&returnTm, &record.returnTime);
-                cout << "   归还日期: " << returnTm.tm_year + 1900 << "-" 
-                     << returnTm.tm_mon + 1 << "-" << returnTm.tm_mday << endl;
-                cout << "   当前状态: 已归还" << endl;
+            cout << "借阅记录: " << endl;
+            if (currentUser->borrowedBooks.empty()) {
+                cout << "  无借阅记录" << endl;
             } else {
-                cout << "   归还日期: 未归还" << endl;
-                cout << "   当前状态: 借阅中" << endl;
+                time_t now = time(nullptr);
+                const int SECONDS_PER_DAY = 24 * 60 * 60;
+                
+                for (size_t i = 0; i < currentUser->borrowedBooks.size(); ++i) {
+                    const auto& record = currentUser->borrowedBooks[i];
+                    cout << i + 1 << ". 图书名称: " << record.bookName << endl;
+                    
+                    // 借阅日期
+                    tm borrowTm;
+                    localtime_s(&borrowTm, &record.borrowTime);
+                    cout << "   借阅日期: " << borrowTm.tm_year + 1900 << "-" 
+                         << borrowTm.tm_mon + 1 << "-" << borrowTm.tm_mday << endl;
+                    
+                    // 预计归还日期
+                    tm expectedTm;
+                    localtime_s(&expectedTm, &record.expectedReturnTime);
+                    cout << "   预计归还日期: " << expectedTm.tm_year + 1900 << "-" 
+                         << expectedTm.tm_mon + 1 << "-" << expectedTm.tm_mday << endl;
+                    
+                    // 归还日期
+                    if (record.isReturned) {
+                        tm returnTm;
+                        localtime_s(&returnTm, &record.returnTime);
+                        cout << "   归还日期: " << returnTm.tm_year + 1900 << "-" 
+                             << returnTm.tm_mon + 1 << "-" << returnTm.tm_mday << endl;
+                        cout << "   当前状态: 已归还" << endl;
+                    } else {
+                        cout << "   归还日期: 未归还" << endl;
+                        cout << "   当前状态: 借阅中" << endl;
+                        
+                        // 计算剩余天数或逾期天数
+                        double daysRemaining = difftime(record.expectedReturnTime, now) / SECONDS_PER_DAY;
+                        if (daysRemaining <= 0) {
+                            cout << "   到期情况: 已逾期 " << static_cast<int>(-daysRemaining) << " 天" << endl;
+                        } else {
+                            cout << "   到期情况: 剩余 " << static_cast<int>(daysRemaining) << " 天" << endl;
+                        }
+                    }
+                }
             }
-        }
-    }
 }
 
 // 获取30天内借阅次数Top2的图书
@@ -1185,6 +1209,94 @@ void LibrarySystem::createDefaultCategories() {
 // 检查分类是否已存在
 bool LibrarySystem::categoryExists(const std::string& category) {
     return find(categories.begin(), categories.end(), category) != categories.end();
+}
+
+// 从文件加载配置
+void LibrarySystem::loadConfig() {
+    ifstream file(CONFIG_FILE);
+    if (!file.is_open()) {
+        // 如果文件不存在，创建默认配置
+        createDefaultConfig();
+        return;
+    }
+
+    string content((istreambuf_iterator<char>(file)), istreambuf_iterator<char>());
+    file.close();
+
+    if (content.empty()) {
+        createDefaultConfig();
+        return;
+    }
+
+    // 解析JSON格式的数据
+    size_t pos = 0;
+    // 跳过UTF-8 BOM
+    if (content.size() >= 3 && 
+        static_cast<unsigned char>(content[0]) == 0xEF && 
+        static_cast<unsigned char>(content[1]) == 0xBB && 
+        static_cast<unsigned char>(content[2]) == 0xBF) {
+        pos += 3;
+    }
+    // 跳过开头的{
+    if (pos < content.size() && content[pos] == '{') pos++;
+
+    // 解析defaultBorrowDays字段
+    size_t borrowDaysPos = content.find("\"defaultBorrowDays\"", pos);
+    if (borrowDaysPos != string::npos) {
+        pos = borrowDaysPos + 19; // 跳过"defaultBorrowDays":
+        while (pos < content.size() && !isdigit(content[pos])) pos++;
+        size_t start = pos;
+        while (pos < content.size() && isdigit(content[pos])) pos++;
+        if (start < pos) {
+            defaultBorrowDays = stoi(content.substr(start, pos - start));
+        }
+    }
+}
+
+// 保存配置到文件
+void LibrarySystem::saveConfig() {
+    ofstream file(CONFIG_FILE, ios::binary);
+    if (!file.is_open()) {
+        cout << "保存配置文件失败！" << endl;
+        return;
+    }
+    // 写入UTF-8 BOM
+    file << static_cast<char>(0xEF) << static_cast<char>(0xBB) << static_cast<char>(0xBF);
+
+    file << "{" << endl;
+    file << "  \"defaultBorrowDays\": " << defaultBorrowDays << endl;
+    file << "}" << endl;
+
+    file.close();
+}
+
+// 创建默认配置
+void LibrarySystem::createDefaultConfig() {
+    defaultBorrowDays = 30;
+    saveConfig();
+}
+
+// 设置默认借阅天数（管理员功能）
+void LibrarySystem::setDefaultBorrowDays() {
+    if (!currentUser || !currentUser->isAdmin) {
+        cout << "错误：只有管理员才能执行此操作！" << endl;
+        return;
+    }
+
+    int days;
+    cout << "请输入新的默认借阅天数(1-365): ";
+    while (!(cin >> days) || !validateIntegerInput(days) || days < 1 || days > 365) {
+        cout << "错误：借阅天数必须为1-365之间的整数，请重新输入: ";
+    }
+
+    defaultBorrowDays = days;
+    saveConfig();
+    cout << "默认借阅天数设置成功！新的借阅天数为" << days << "天。" << endl;
+}
+
+// 获取默认借阅天数
+int LibrarySystem::getDefaultBorrowDays() {
+    return defaultBorrowDays;
 }
 
 // 显示分类列表
