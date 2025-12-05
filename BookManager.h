@@ -87,6 +87,10 @@ public:
     void setDefaultBorrowDays(int days);
     int getDefaultBorrowDays();
     
+    // 库存预警相关方法
+    void checkStockAlerts();
+    bool setStockAlertThreshold(std::string bookName, int threshold);
+    
     // 分类管理方法
     bool addCategory(const std::string& category);
     bool updateCategory(const std::string& oldCategory, const std::string& newCategory);

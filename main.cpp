@@ -50,6 +50,7 @@ int main() {
     cout << "\n=== 图书管理系统 ===" << endl;
     cout << "欢迎使用图书管理系统！" << endl;
     
+loginScreen:
     while (true) {
         cout << "\n=== 登录选择 ===" << endl;
         cout << "1. 管理员登录" << endl;
@@ -71,6 +72,10 @@ int main() {
                 if (username == "admin" && password == "admin") {
                     cout << "\n管理员登录成功！" << endl;
                     isAdmin = true;
+                    
+                    // 管理员登录后检查库存预警
+                    manager.checkStockAlerts();
+                    
                     goto mainMenu; // 登录成功后跳转到主菜单
                 } else {
                     cout << "\n登录失败：管理员用户名或密码错误！请重新尝试。" << endl;
@@ -121,7 +126,7 @@ int main() {
         }
     }
     
-    mainMenu:
+mainMenu:
     // 主菜单
     int mainChoice;
     while (true) {
@@ -138,8 +143,9 @@ int main() {
             cout << "8. 分类管理 - 管理图书分类，包括添加和修改分类" << endl;
             cout << "9. 借阅统计 - 查看近30天图书借阅次数 Top2" << endl;
             cout << "10. 设置默认借阅天数 - 设置图书的默认借阅天数" << endl;
-            cout << "11. 退出登录 - 返回到登录选择界面" << endl;
-            cout << "12. 退出系统 - 关闭图书管理系统" << endl;
+            cout << "11. 设置图书库存预警阈值 - 设置指定图书的库存预警阈值" << endl;
+            cout << "12. 退出登录 - 返回到登录选择界面" << endl;
+            cout << "13. 退出系统 - 关闭图书管理系统" << endl;
         } else {
             cout << "=== 借阅人功能菜单 ===" << endl;
             cout << "1. 查询图书 - 支持书名或作者名模糊查找" << endl;
@@ -154,7 +160,7 @@ int main() {
         cout << string(60, '-') << endl;
         
         if (isAdmin) {
-            mainChoice = readIntegerInput("请选择功能(1-12)：");
+            mainChoice = readIntegerInput("请选择功能(1-13)：");
         } else {
             mainChoice = readIntegerInput("请选择功能(1-8)：");
         }
@@ -165,6 +171,7 @@ int main() {
             // 管理员功能
             switch (mainChoice) {
                 case 1: {
+                    // 新增图书
                     string name, author, isbn, category;
                     int stock;
                     cout << "\n=== 新增图书 ===" << endl;
@@ -236,6 +243,7 @@ int main() {
                     break;
                 }
                 case 2: {
+                    // 删除图书
                     string name;
                     cout << "\n=== 删除图书 ===" << endl;
                     cout << "请输入要删除的图书名称：";
@@ -244,6 +252,7 @@ int main() {
                     break;
                 }
                 case 3: {
+                    // 修改图书信息
                     string name, newAuthor, newISBN, newCategory;
                     int newStock;
                     cout << "\n=== 修改图书信息 ===" << endl;
@@ -253,7 +262,7 @@ int main() {
                     getline(cin, newAuthor);
                     newStock = readIntegerInput("请输入新的库存数量：");
                     
-                    // 输入并验证新ISBN
+                    // 输入并验证新的ISBN
                     while (true) {
                         cout << "请输入新的6位纯数字ISBN编号：";
                         cin >> newISBN;
@@ -279,7 +288,7 @@ int main() {
                         }
                     }
                     
-                    // 输入新分类
+                    // 输入新的分类
                     while (true) {
                         cout << "\n=== 选择新的图书分类 ===" << endl;
                         cout << "现有分类列表：" << endl;
@@ -315,294 +324,207 @@ int main() {
                     break;
                 }
                 case 4: {
+                    // 查询图书
                     string keyword;
                     cout << "\n=== 查询图书 ===" << endl;
-                    cout << "提示：支持书名、作者名或分类名模糊匹配，例如输入\"三国\"将找到\"三国演义\"，输入\"曹雪芹\"将找到\"红楼梦\"，输入\"文学\"将找到所有文学类图书" << endl;
-                    cout << "请输入查询关键词：";
+                    cout << "请输入查询关键字（书名或作者名）：";
                     getline(cin, keyword);
                     manager.searchBook(keyword);
                     break;
                 }
                 case 5: {
+                    // 按分类查询
                     string category;
                     cout << "\n=== 按分类查询图书 ===" << endl;
-                    cout << "提示：支持分类名模糊匹配，例如输入\"文\"将找到所有文学类图书" << endl;
                     cout << "请输入分类名称：";
                     getline(cin, category);
                     manager.searchBookByCategory(category);
                     break;
                 }
                 case 6: {
+                    // ISBN查询
                     string isbn;
-                    cout << "\n=== ISBN查询 ===" << endl;
-                    cout << "提示：支持6位ISBN编号精确查询，例如输入\"100001\"将找到\"红楼梦\"" << endl;
-                    
-                    // 输入并验证ISBN
-                    while (true) {
-                        cout << "请输入6位纯数字ISBN编号：";
-                        cin >> isbn;
-                        cin.ignore(); // 忽略换行符
-                        
-                        // 验证ISBN格式
-                        bool isValid = true;
-                        if (isbn.size() != 6) {
-                            isValid = false;
-                        } else {
-                            for (char c : isbn) {
-                                if (!isdigit(c)) {
-                                    isValid = false;
-                                    break;
-                                }
-                            }
-                        }
-                        
-                        if (isValid) {
-                            break; // ISBN格式正确，退出循环
-                        } else {
-                            cout << "错误：ISBN格式不正确！请输入6位纯数字。" << endl;
-                        }
-                    }
-                    
+                    cout << "\n=== ISBN查询图书 ===" << endl;
+                    cout << "请输入6位纯数字ISBN编号：";
+                    cin >> isbn;
+                    cin.ignore(); // 忽略换行符
                     manager.searchBookByISBN(isbn);
                     break;
                 }
-                case 7: 
-                    cout << "\n=== 所有图书信息 ===" << endl;
+                case 7: {
+                    // 显示所有图书
+                    cout << "\n=== 显示所有图书 ===" << endl;
                     manager.showAllBooks();
                     break;
+                }
                 case 8: {
-                    // 分类管理菜单
+                    // 分类管理
                     int categoryChoice;
-                    while (true) {
-                        cout << "\n=== 分类管理菜单 ===" << endl;
-                        cout << "1. 添加分类 - 添加新的图书分类" << endl;
-                        cout << "2. 修改分类 - 修改现有的图书分类名称" << endl;
-                        cout << "3. 退出分类管理 - 返回到管理员功能菜单" << endl;
-                        
-                        categoryChoice = readIntegerInput("请选择分类管理功能(1-3)：");
-                        
-                        switch (categoryChoice) {
-                            case 1: {
-                                string newCategory;
-                                cout << "\n=== 添加分类 ===" << endl;
-                                
-                                while (true) {
-                                    cout << "请输入新的分类名称：";
-                                    getline(cin, newCategory);
-                                    
-                                    if (newCategory.empty()) {
-                                        cout << "错误：分类名称不能为空！请重新输入。" << endl;
-                                    } else if (manager.addCategory(newCategory)) {
-                                        cout << "分类\"" << newCategory << "\"添加成功！" << endl;
-                                        break;
-                                    } else {
-                                        cout << "错误：分类\"" << newCategory << "\"已存在！请重新输入。" << endl;
-                                    }
-                                }
-                                
-                                break;
-                            }
-                            case 2: {
-                                string oldCategory, newCategory;
-                                cout << "\n=== 修改分类 ===" << endl;
-                                
-                                // 显示现有分类列表
-                                cout << "现有分类列表：" << endl;
-                                vector<string> categories = manager.getAllCategories();
-                                for (int i = 0; i < categories.size(); i++) {
-                                    cout << i + 1 << ". " << categories[i] << endl;
-                                }
-                                
-                                // 输入原分类名称
-                                while (true) {
-                                    cout << "请输入要修改的分类名称：";
-                                    getline(cin, oldCategory);
-                                    
-                                    if (oldCategory.empty()) {
-                                        cout << "错误：分类名称不能为空！请重新输入。" << endl;
-                                    } else {
-                                        // 检查原分类是否存在
-                                        bool isExist = false;
-                                        for (const auto& cat : categories) {
-                                            if (cat == oldCategory) {
-                                                isExist = true;
-                                                break;
-                                            }
-                                        }
-                                        
-                                        if (isExist) {
-                                            break; // 原分类存在，退出循环
-                                        } else {
-                                            cout << "错误：分类\"" << oldCategory << "\"不存在！请重新输入。" << endl;
-                                        }
-                                    }
-                                }
-                                
-                                // 输入新分类名称
-                                while (true) {
-                                    cout << "请输入新的分类名称：";
-                                    getline(cin, newCategory);
-                                    
-                                    if (newCategory.empty()) {
-                                        cout << "错误：分类名称不能为空！请重新输入。" << endl;
-                                    } else if (manager.updateCategory(oldCategory, newCategory)) {
-                                        cout << "分类\"" << oldCategory << "\"已成功修改为\"" << newCategory << "\"！" << endl;
-                                        break;
-                                    } else {
-                                        cout << "错误：新分类\"" << newCategory << "\"已存在！请重新输入。" << endl;
-                                    }
-                                }
-                                
-                                break;
-                            }
-                            case 3: 
-                                cout << "已退出分类管理，返回到管理员功能菜单。" << endl;
-                                goto endCategoryManagement;
-                            default: 
-                                cout << "错误：无效的功能选择！请输入1-3之间的整数。" << endl;
-                        }
-                    }
+                    cout << "\n=== 分类管理 ===" << endl;
+                    cout << "1. 添加新分类" << endl;
+                    cout << "2. 修改分类名称" << endl;
+                    cout << "3. 返回上一级菜单" << endl;
+                    categoryChoice = readIntegerInput("请选择分类管理操作(1-3)：");
                     
-                    endCategoryManagement:
+                    switch (categoryChoice) {
+                        case 1: {
+                            string newCategory;
+                            cout << "请输入新分类名称：";
+                            cin.ignore(); // 忽略换行符
+                            getline(cin, newCategory);
+                            if (manager.addCategory(newCategory)) {
+                                cout << "分类\"" << newCategory << "\"添加成功！" << endl;
+                            } else {
+                                cout << "分类\"" << newCategory << "\"已存在！添加失败。" << endl;
+                            }
+                            break;
+                        }
+                        case 2: {
+                            string oldCategory, newCategory;
+                            cout << "请输入要修改的分类名称：";
+                            cin.ignore(); // 忽略换行符
+                            getline(cin, oldCategory);
+                            cout << "请输入新的分类名称：";
+                            getline(cin, newCategory);
+                            if (manager.updateCategory(oldCategory, newCategory)) {
+                                cout << "分类\"" << oldCategory << "\"修改为\"" << newCategory << "\"成功！" << endl;
+                            } else {
+                                cout << "分类\"" << oldCategory << "\"不存在！修改失败。" << endl;
+                            }
+                            break;
+                        }
+                        case 3:
+                            break;
+                        default:
+                            cout << "错误：无效的操作选择！请输入1-3之间的整数。" << endl;
+                    }
                     break;
                 }
-                case 9:
+                case 9: {
+                    // 借阅统计
+                    cout << "\n=== 借阅统计 ===" << endl;
                     manager.showBorrowStats();
                     break;
+                }
                 case 10: {
                     // 设置默认借阅天数
-                    cout << "\n=== 设置默认借阅天数 ===" << endl;
-                    cout << "当前默认借阅天数：" << manager.getDefaultBorrowDays() << "天" << endl;
-                    int newDays = readIntegerInput("请输入新的默认借阅天数：");
+                    int days = readIntegerInput("请输入新的默认借阅天数：");
+                    manager.setDefaultBorrowDays(days);
+                    cout << "默认借阅天数设置为" << days << "天成功！" << endl;
+                    break;
+                }
+                case 11: {
+                    // 设置图书库存预警阈值
+                    string bookName;
+                    int threshold;
+                    cout << "\n=== 设置图书库存预警阈值 ===" << endl;
+                    cout << "请输入要设置预警阈值的图书名称：";
+                    getline(cin, bookName);
+                    threshold = readIntegerInput("请输入新的库存预警阈值（非负整数）：");
                     
-                    if (newDays > 0) {
-                        manager.setDefaultBorrowDays(newDays);
-                        cout << "\n默认借阅天数设置成功！新的默认借阅天数为：" << newDays << "天" << endl;
+                    if (threshold >= 0) {
+                        if (manager.setStockAlertThreshold(bookName, threshold)) {
+                            cout << "《" << bookName << "》的库存预警阈值设置为" << threshold << "本成功！" << endl;
+                        } else {
+                            cout << "错误：图书《" << bookName << "》不存在！设置失败。" << endl;
+                        }
                     } else {
-                        cout << "\n错误：借阅天数必须大于0！设置失败。" << endl;
+                        cout << "错误：库存预警阈值必须为非负整数！设置失败。" << endl;
                     }
                     break;
                 }
-                case 11:
-                    cout << "\n已退出登录，返回到登录选择界面。" << endl;
-                    // 重置登录状态
+                case 12: {
+                    // 退出登录
+                    cout << "\n退出登录成功！" << endl;
                     isAdmin = false;
-                    username = "";
-                    password = "";
-                    goto loopStart; // 跳回登录选择界面
-                case 12:
-                    cout << "\n" << string(60, '-') << endl;
-                    cout << "感谢使用图书管理系统！" << endl;
+                    goto loginScreen; // 跳转到登录选择界面
+                }
+                case 13: {
+                    // 退出系统
+                    cout << "\n感谢使用图书管理系统！" << endl;
                     cout << "系统已退出。" << endl;
-                    cout << string(60, '-') << endl;
                     return 0;
+                }
                 default:
-                    cout << "\n错误：无效的功能选择！请输入1-12之间的整数。" << endl;
+                    cout << "\n错误：无效的操作选择！请输入1-13之间的整数。" << endl;
             }
         } else {
             // 借阅人功能
             switch (mainChoice) {
                 case 1: {
+                    // 查询图书
                     string keyword;
                     cout << "\n=== 查询图书 ===" << endl;
-                    cout << "提示：支持书名或作者名模糊匹配，例如输入\"三国\"将找到\"三国演义\"，输入\"曹雪芹\"将找到\"红楼梦\"" << endl;
-                    cout << "请输入查询关键词：";
+                    cout << "请输入查询关键字（书名或作者名）：";
                     getline(cin, keyword);
                     manager.searchBook(keyword);
                     break;
                 }
                 case 2: {
+                    // ISBN查询
                     string isbn;
-                    cout << "\n=== ISBN查询 ===" << endl;
-                    cout << "提示：支持6位ISBN编号精确查询，例如输入\"100001\"将找到\"红楼梦\"" << endl;
-                    
-                    // 输入并验证ISBN
-                    while (true) {
-                        cout << "请输入6位纯数字ISBN编号：";
-                        cin >> isbn;
-                        cin.ignore(); // 忽略换行符
-                        
-                        // 验证ISBN格式
-                        bool isValid = true;
-                        if (isbn.size() != 6) {
-                            isValid = false;
-                        } else {
-                            for (char c : isbn) {
-                                if (!isdigit(c)) {
-                                    isValid = false;
-                                    break;
-                                }
-                            }
-                        }
-                        
-                        if (isValid) {
-                            break; // ISBN格式正确，退出循环
-                        } else {
-                            cout << "错误：ISBN格式不正确！请输入6位纯数字。" << endl;
-                        }
-                    }
-                    
+                    cout << "\n=== ISBN查询图书 ===" << endl;
+                    cout << "请输入6位纯数字ISBN编号：";
+                    cin >> isbn;
+                    cin.ignore(); // 忽略换行符
                     manager.searchBookByISBN(isbn);
                     break;
                 }
-                case 3:
-                    cout << "\n=== 所有图书信息 ===" << endl;
+                case 3: {
+                    // 显示所有图书
+                    cout << "\n=== 显示所有图书 ===" << endl;
                     manager.showAllBooks();
                     break;
+                }
                 case 4: {
-                    // 检查用户未归还的图书数量
-                    int unreturnedCount = manager.getUnreturnedBooksCount(username);
+                    // 借阅图书
+                    string bookName;
+                    cout << "\n=== 借阅图书 ===" << endl;
+                    cout << "请输入要借阅的图书名称：";
+                    getline(cin, bookName);
                     
-                    if (unreturnedCount >= 2) {
-                        cout << "\n⚠️  借阅限制：您最多只能同时借阅2本书！" << endl;
-                        cout << "   请先归还部分图书，然后再借阅新图书。" << endl;
-                        break;
+                    if (manager.borrowBook(username, bookName)) {
+                        cout << "图书《" << bookName << "》借阅成功！" << endl;
                     } else {
-                        // 推荐Top2图书
-                        manager.recommendTopBooks();
-                        
-                        // 继续借阅流程
-                        string bookName;
-                        cout << "\n=== 借阅图书 ===" << endl;
-                        cout << "提示：每位用户最多同时借阅2本书，每本书借阅期限为" << manager.getDefaultBorrowDays() << "天" << endl;
-                        cout << "请输入要借阅的图书名称：";
-                        getline(cin, bookName);
-                        manager.borrowBook(username, bookName);
-                        break;
+                        cout << "图书《" << bookName << "》借阅失败！" << endl;
                     }
+                    break;
                 }
                 case 5: {
+                    // 归还图书
                     string bookName;
                     cout << "\n=== 归还图书 ===" << endl;
                     cout << "请输入要归还的图书名称：";
                     getline(cin, bookName);
-                    manager.returnBook(username, bookName);
+                    
+                    if (manager.returnBook(username, bookName)) {
+                        cout << "图书《" << bookName << "》归还成功！" << endl;
+                    } else {
+                        cout << "图书《" << bookName << "》归还失败！" << endl;
+                    }
                     break;
                 }
-                case 6:
+                case 6: {
+                    // 查询借阅信息
                     cout << "\n=== 查询借阅信息 ===" << endl;
                     manager.queryBorrowInfo(username);
                     break;
-                case 7:
-                    cout << "\n已退出登录，返回到登录选择界面。" << endl;
-                    // 重置登录状态
+                }
+                case 7: {
+                    // 退出登录
+                    cout << "\n退出登录成功！" << endl;
                     isAdmin = false;
-                    username = "";
-                    password = "";
-                    goto loopStart; // 跳回登录选择界面
-                case 8:
-                    cout << "\n" << string(60, '-') << endl;
-                    cout << "感谢使用图书管理系统！" << endl;
+                    goto loginScreen; // 跳转到登录选择界面
+                }
+                case 8: {
+                    // 退出系统
+                    cout << "\n感谢使用图书管理系统！" << endl;
                     cout << "系统已退出。" << endl;
-                    cout << string(60, '-') << endl;
                     return 0;
+                }
                 default:
-                    cout << "\n错误：无效的功能选择！请输入1-7之间的整数。" << endl;
+                    cout << "\n错误：无效的操作选择！请输入1-8之间的整数。" << endl;
             }
         }
     }
-    
-    loopStart:
-    // 跳回登录选择界面
-    return main();
 }

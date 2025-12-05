@@ -8,6 +8,7 @@ struct Book {
     std::string name;
     std::string author;
     int stock;
+    int stockAlertThreshold; // 库存预警阈值
     std::string isbn;
     std::string category; // 图书分类
 };

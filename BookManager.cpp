@@ -53,15 +53,44 @@ void BookManager::saveConfig() {
     }
 }
 
-// 配置相关公共方法实现
+// 库存预警相关方法实现
+void BookManager::checkStockAlerts() {
+    bool hasAlert = false;
+    for (const Book& book : books) {
+        if (book.stock < book.stockAlertThreshold) {
+            if (!hasAlert) {
+                cout << "\n" << string(60, '!') << endl;
+                cout << "=== 【补货提醒】 ===" << endl;
+                hasAlert = true;
+            }
+            cout << "《" << book.name << "》当前库存" << book.stock << "本，低于预警阈值" << book.stockAlertThreshold << "本，请及时补货" << endl;
+        }
+    }
+    if (hasAlert) {
+        cout << string(60, '!') << endl << endl;
+    }
+}
+
+bool BookManager::setStockAlertThreshold(std::string bookName, int threshold) {
+    Book* book = findBook(bookName);
+    if (book != nullptr) {
+        book->stockAlertThreshold = threshold;
+        saveBooks();
+        return true;
+    }
+    return false;
+}
+
+// 配置相关方法实现
 void BookManager::setDefaultBorrowDays(int days) {
     defaultBorrowDays = days;
     saveConfig();
 }
 
 int BookManager::getDefaultBorrowDays() {
-    return defaultBorrowDays;
+    return defaultBorrowDays; 
 }
+
 
 vector<BookManager::BorrowStats> BookManager::getTopBorrowedBooks() {
     vector<BorrowStats> stats;
@@ -111,6 +140,13 @@ void BookManager::loadBooks() {
                 book.name = item["name"];
                 book.author = item["author"];
                 book.stock = item["stock"];
+                
+                // 检查是否包含库存预警阈值字段，如果没有则设置为默认值5
+                if (item.contains("stockAlertThreshold")) {
+                    book.stockAlertThreshold = item["stockAlertThreshold"];
+                } else {
+                    book.stockAlertThreshold = 5;
+                }
                 
                 // 检查是否包含ISBN字段
                 if (item.contains("isbn")) {
@@ -246,6 +282,7 @@ void BookManager::saveBooks() {
             item["name"] = book.name;
             item["author"] = book.author;
             item["stock"] = book.stock;
+            item["stockAlertThreshold"] = book.stockAlertThreshold;
             item["isbn"] = book.isbn;
             item["category"] = book.category;
             j.push_back(item);
@@ -257,15 +294,15 @@ void BookManager::saveBooks() {
 
 void BookManager::createDefaultBooks() {
     vector<Book> defaultBooks = {
-        {"红楼梦", "曹雪芹", 10, "100001", "文学"},
-        {"三国演义", "罗贯中", 15, "100002", "历史"},
-        {"水浒传", "施耐庵", 12, "100003", "文学"},
-        {"西游记", "吴承恩", 8, "100004", "文学"},
-        {"论语", "孔子弟子及再传弟子", 20, "100005", "哲学"},
-        {"The Great Gatsby", "F. Scott Fitzgerald", 5, "200001", "文学"},
-        {"1984", "George Orwell", 8, "200002", "文学"},
-        {"Pride and Prejudice", "Jane Austen", 6, "200003", "文学"},
-        {"The Catcher in the Rye", "J.D. Salinger", 7, "200004", "文学"}
+        {"红楼梦", "曹雪芹", 10, 5, "100001", "文学"},
+        {"三国演义", "罗贯中", 15, 5, "100002", "历史"},
+        {"水浒传", "施耐庵", 12, 5, "100003", "文学"},
+        {"西游记", "吴承恩", 8, 5, "100004", "文学"},
+        {"论语", "孔子弟子及再传弟子", 20, 5, "100005", "哲学"},
+        {"The Great Gatsby", "F. Scott Fitzgerald", 5, 5, "200001", "文学"},
+        {"1984", "George Orwell", 8, 5, "200002", "文学"},
+        {"Pride and Prejudice", "Jane Austen", 6, 5, "200003", "文学"},
+        {"The Catcher in the Rye", "J.D. Salinger", 7, 5, "200004", "文学"}
     };
     books = defaultBooks;
     saveBooks();
@@ -562,7 +599,7 @@ void BookManager::addBook(string name, string author, int stock, string isbn, st
         }
     }
     
-    books.push_back({name, author, stock, isbn, category});
+    books.push_back({name, author, stock, 5, isbn, category});
     saveBooks();
     cout << "图书\"" << name << "\"添加成功！" << endl;
 }
